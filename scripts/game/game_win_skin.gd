@@ -191,30 +191,15 @@ static func _draw_module_icon(canvas, controller, info: Dictionary,
 	if module == null:
 		_draw_module_placeholder(canvas, at, maxf(0.35, scale_mul))
 		return
-	var drew := false
-	for value in HangarAssets.module_layers(module, profile.ship_level):
-		var layer: Dictionary = value
-		var texture: Texture2D = layer.get("texture", null)
-		if texture == null:
-			continue
-		var texture_size := HangarAssets.display_size(texture)
-		var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
-		var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		if icon_offset == GEOMETRY.HEALTH_BAR_OFFSET \
-				and layer_scale == GEOMETRY.HEALTH_BAR_SCALE:
-			continue
-		var layer_rotation := float(layer.get("rotation", 0.0))
-		var scale_value := float(GEOMETRY.WIN_MODULE_SCALE) * scale_mul
-		canvas.draw_set_transform(at, float(GEOMETRY.WIN_MODULE_ROTATION) + layer_rotation,
-			Vector2(scale_value, scale_value) * layer_scale)
-		var tint: Color = GEOMETRY.WIN_SLOT_TINT
-		tint.a *= clampf(scale_mul / 0.78, 0.0, 1.0)
-		canvas.draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size),
-			false, tint)
-		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		drew = true
-	if not drew:
+	var layers := HangarAssets.mounted_layers(module, profile.ship_level)
+	if layers.is_empty():
 		_draw_module_placeholder(canvas, at, maxf(0.35, scale_mul))
+		return
+	# Respecter le décalage des tubes et des drones doubles. L'ancien aperçu
+	# superposait toutes les couches sur un même point.
+	var factor := float(GEOMETRY.WIN_MODULE_SCALE) * scale_mul
+	var alpha := GEOMETRY.WIN_SLOT_TINT.a * clampf(scale_mul / 0.78, 0.0, 1.0)
+	HangarAssets.draw_thumbnail(canvas, at, layers, factor, 54.0 * factor, alpha)
 
 
 ## --- Cadre et en-tête ---------------------------------------------------------

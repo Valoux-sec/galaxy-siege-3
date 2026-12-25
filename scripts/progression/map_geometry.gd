@@ -72,37 +72,23 @@ const SHIP_OFFSET := Vector2(-50, 0)
 const SHIP_SCALE := 0.8
 const SHIP_TINT := Color(1, 1, 1, 0.95)
 const SHIP_ROTATION := PI / 2.0
-const LABEL_OFFSET := Vector2(28, -52)
-const LABEL_SHADOW := Vector2(-52, 0)
-const LABEL_WIDTH := 104.0
-const LABEL_BASE_SIZE := 10
-const LABEL_MIN_SIZE := 8
-const LABEL_COLOR := Color(0.78, 0.9, 1.0, 0.92)
-
-## Cadre de sélection (coins en L).
-const FOCUS_TEXTURE := 12
-const FOCUS_FALLBACK_RADIUS := 30.0
-const FOCUS_FALLBACK_POINTS := 32
-const FOCUS_FALLBACK_COLOR := Color(0.55, 1, 0.8, 0.6)
-const FOCUS_TINT := Color(0.55, 1, 0.8, 0.85)
-## Décalage des coins et rotation de chacun, dans l'ordre d'origine.
-const FOCUS_CORNERS := [
-	[Vector2(-18, -18), 0.0],
-	[Vector2(18, -18), PI / 2.0],
-	[Vector2(18, 18), PI],
-	[Vector2(-18, 18), -PI / 2.0],
-]
+const LABEL_OFFSET := Vector2(0, -46)
+const LABEL_BASE_SIZE := 12
+const LABEL_MIN_SIZE := 9
+const LABEL_COLOR := Color("e6f4ff")
+const FOCUS_RADIUS := 31.0
+const FOCUS_TINT := Color("ffbc58")
 
 ## Description sous la carte.
 const DESC_NAME_POSITION := Vector2(190, 407)
 const DESC_STATE_POSITION := Vector2(190, 426)
 const DESC_PLACE_POSITION := Vector2(190, 444)
-const DESC_WIDTH := 500.0
+const DESC_WIDTH := 165.0
 const DESC_NAME_SIZE := 14
-const DESC_NAME_COLOR := Color(0.9, 0.78, 1.0, 0.98)
+const DESC_NAME_COLOR := Color("f0f9ff")
 const DESC_STATE_SIZE := 11
 const DESC_STATE_COMPLETED := Color(0.48, 1.0, 0.58, 0.96)
-const DESC_STATE_OPEN := Color(1.0, 0.3, 0.3, 0.96)
+const DESC_STATE_OPEN := Color("ffbc58")
 const DESC_PLACE_SIZE := 10
 const DESC_PLACE_COLOR := Color(0.72, 0.85, 0.94, 0.9)
 

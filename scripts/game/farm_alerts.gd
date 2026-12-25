@@ -119,7 +119,7 @@ static func total(entry: Dictionary) -> int:
 static func alert_anchor(edge: String, entry: Dictionary, screen_size: Vector2,
 		width: float, back_rect: Rect2 = Rect2()) -> Vector2:
 	## Le bandeau reste dans une zone libre du HUD. Le côté droit est au-dessus
-	## du bouton retour et sous la jauge de carburant ; le bas évite le joystick.
+	## du bouton retour et sous le compteur de cristaux ; le bas évite le joystick.
 	## `back_rect` : bouton retour dans le repère du stage (vide = cadrage 820).
 	var average := screen_size * 0.5
 	var count := total(entry)
@@ -140,13 +140,11 @@ static func alert_anchor(edge: String, entry: Dictionary, screen_size: Vector2,
 		"left":
 			return Vector2(LEFT_X, clampf(average.y, LEFT_MIN_Y, LEFT_MAX_Y))
 		_:
-			# La jauge de carburant occupe le milieu du bord droit : le bandeau
-			# passe au-dessus ou en dessous selon la hauteur moyenne des menaces.
-			var fuel := GEOMETRY.fuel_reserve_visible_rect()
-			var y := fuel.end.y + 28.0
-			if average.y < fuel.get_center().y:
-				y = fuel.position.y - 34.0
-			return Vector2(screen_size.x - width * 0.5 - EDGE_INSET, y)
+			# En Faille il n'y a pas de jauge. L'alerte suit la menace,
+			# entre le compteur de cristaux et les boutons de sortie.
+			return Vector2(screen_size.x - width * 0.5 - EDGE_INSET,
+				clampf(average.y, GEOMETRY.CRYSTAL_PANEL_RECT.end.y + 26,
+					GEOMETRY.pause_rect().position.y - 26))
 
 
 static func draw(overlay, controller: GameController,

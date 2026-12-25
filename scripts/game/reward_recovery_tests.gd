@@ -284,9 +284,10 @@ func _finish() -> void:
 	if Router.current_screen != null:
 		Router.current_screen.queue_free()
 		Router.current_screen = null
-	Audio.stop_music()
 	await get_tree().process_frame
-	await get_tree().process_frame
+	Audio.stop_music(false)
+	Audio.stop_all_sfx()
+	await get_tree().create_timer(0.2).timeout
 	for scenario in ["recovery", "single", "empty", "completed"]:
 		for suffix in [".json", ".json.tmp", ".json.bak"]:
 			var path := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))

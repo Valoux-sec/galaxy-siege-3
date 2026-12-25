@@ -230,14 +230,14 @@ const CRYSTAL_COUNTER_TEXT_WIDTH := 62.0
 
 # --- Couleurs de dessin -----------------------------------------------------
 
-const COLOR_TITLE := Color(0.86, 0.93, 0.97, 1.0)
-const COLOR_MUTED := Color(0.5, 0.65, 0.72, 0.9)
-const COLOR_ACCENT := Color(0.29, 0.89, 0.77, 1.0)
-const COLOR_GOLD := Color(1.0, 0.85, 0.54, 1.0)
-const COLOR_DANGER := Color(1.0, 0.45, 0.38, 1.0)
-const COLOR_CARD := Color(0.043, 0.078, 0.114, 0.94)
-const COLOR_TILE := Color(0.055, 0.1, 0.14, 0.97)
-const COLOR_BORDER := Color(0.13, 0.25, 0.3, 0.9)
+const COLOR_TITLE := Color("f0f9ff")
+const COLOR_MUTED := Color("afc9df")
+const COLOR_ACCENT := Color("66e5ff")
+const COLOR_GOLD := Color("ffcb6b")
+const COLOR_DANGER := Color("ff8078")
+const COLOR_CARD := Color("081529fa")
+const COLOR_TILE := Color("0e2239f5")
+const COLOR_BORDER := Color("3c6280cf")
 
 # --- Panneau d'information du module ---------------------------------------
 
@@ -263,7 +263,7 @@ const TRASH_ICON_ANIMATION := 128
 ## `highlight` (copie statique du cadre de sélection), `descFrame` (ancien
 ## HUD portrait + description) et `restoreBtn` (bouton vert « restaurer les
 ## achats » de l'APK, sans achat intégré dans la reconstruction).
-const HIDDEN_BASE_NAMES := ["highlight", "descFrame", "restoreBtn"]
+const HIDDEN_BASE_NAMES := ["highlight", "descFrame", "restoreBtn", "trash", "crystallsCounter"]
 
 
 static func bottom_offset(stage_width: float) -> float:

@@ -48,13 +48,16 @@ var _scale := Vector2.ONE
 var _offset := Vector2.ZERO
 
 
+var _orbit: Texture2D
+
+
 func _ready() -> void:
+	_orbit = App.load_mipmapped_texture("res://assets/sprites/reborn_orbit.png")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
-	if size.x <= 0.0 or size.y <= 0.0:
-		size = Vector2(App.STAGE_SIZE)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_refresh_layout()
 	_focus_key = _key_for_language(Localizer.language)
 	if Engine.is_editor_hint():
@@ -236,21 +239,12 @@ func _draw_background(target) -> void:
 	if view.x <= 0.0 or view.y <= 0.0:
 		view = Vector2(App.STAGE_SIZE)
 	target.draw_rect(Rect2(Vector2.ZERO, view), BACKGROUND_COLOR, true)
-	var band_count := 5
-	for index in range(band_count):
-		var alpha := 0.025 + 0.012 * float(index)
-		var y := view.y * float(index) / float(band_count)
-		target.draw_rect(Rect2(0.0, y, view.x, view.y / float(band_count)),
-			Color(0.05, 0.16, 0.28, alpha), true)
-	var seed_value := 1337
-	for index in range(36):
-		seed_value = (seed_value * 1103515245 + 12345) & 0x7fffffff
-		var sx := float(seed_value % 1000) / 1000.0 * view.x
-		seed_value = (seed_value * 1103515245 + 12345) & 0x7fffffff
-		var sy := float(seed_value % 1000) / 1000.0 * view.y
-		var star_alpha := 0.18 + 0.32 * float((seed_value >> 8) % 100) / 100.0
-		target.draw_rect(Rect2(sx, sy, 1.5, 1.5),
-			Color(0.72, 0.88, 1.0, star_alpha), true)
+	if _orbit == null:
+		return
+	var source := _orbit.get_size()
+	var cover := source * maxf(view.x / source.x, view.y / source.y)
+	target.draw_texture_rect(_orbit, Rect2((view - cover) * 0.5, cover), false,
+		Color(0.5, 0.62, 0.74, 0.82))
 
 
 func _draw_panel(target, panel: Rect2) -> void:

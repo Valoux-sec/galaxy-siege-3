@@ -106,13 +106,13 @@ static func _icon_shop(canvas, center: Vector2, r: float, color: Color) -> void:
 
 
 static func _icon_map(canvas, center: Vector2, r: float, color: Color) -> void:
-	var pin := center + Vector2(0.0, -r * 0.16)
-	canvas.draw_arc(pin, r * 0.48, 0.0, TAU, 24, color, r * 0.2, true)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		pin + Vector2(-r * 0.3, r * 0.22),
-		pin + Vector2(r * 0.3, r * 0.22),
-		pin + Vector2(0.0, r * 0.78),
-	]), color)
+	# Carte pliée. Une vraie ligne de pli reste visible à petite taille.
+	for i in range(3):
+		var start := center + Vector2(-0.96 + 0.66 * i, -0.55 if i != 1 else -0.78) * r
+		var tip := start + Vector2(0.55, -0.23 if i != 1 else 0.23) * r
+		var down := Vector2(0, 1.29 * r)
+		canvas.draw_colored_polygon(PackedVector2Array([start, tip, tip + down, start + down]),
+			color if i != 1 else color.darkened(0.32))
 
 
 static func _icon_rift(canvas, center: Vector2, r: float, color: Color) -> void:
@@ -164,7 +164,7 @@ static func _icon_rocket(canvas, center: Vector2, r: float, color: Color) -> voi
 		center + Vector2(-r * 0.34, r * 0.5),
 		center + Vector2(-r * 0.42, -r * 0.12),
 	]), color)
-	canvas.draw_circle(center + Vector2(0.0, -r * 0.28), r * 0.17, Color(0.03, 0.1, 0.14, 0.95), true, -1.0, true)
+	canvas.draw_circle(center + Vector2(0.0, -r * 0.28), r * 0.18, Color("ffbd5b") if color.get_luminance() < 0.4 else Color("09213a"), true, -1.0, true)
 
 
 static func _icon_star(canvas, center: Vector2, r: float, color: Color) -> void:

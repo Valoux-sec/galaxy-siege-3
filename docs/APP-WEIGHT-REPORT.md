@@ -1,19 +1,19 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `77e76e1b3d519e7d`.
+Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `7d2327939214858d`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1193 fichiers** pour **185.4 Mio** (194425878 octets), hors fichiers `.import`.
-- Images PNG : **1118** fichiers ; pixels totaux **300,553,600** ; décodage RGBA 32 bits indicatif **1.1 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
+- **1416 fichiers** pour **245.3 Mio** (257201473 octets), hors fichiers `.import`.
+- Images PNG : **1340** fichiers ; pixels totaux **450,974,144** ; décodage RGBA 32 bits indicatif **1.7 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1118 | 168.8 Mio |
+| `.png` | 1340 | 228.6 Mio |
 | `.mp3` | 65 | 12.8 Mio |
 | `.webp` | 2 | 3.5 Mio |
-| `.json` | 4 | 172.3 Kio |
+| `.json` | 5 | 180.6 Kio |
 | `.ico` | 1 | 113.5 Kio |
 | `.ttf` | 1 | 64.0 Kio |
 | `.txt` | 1 | 4.4 Kio |
@@ -63,60 +63,62 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 
 ## 3. Références dynamiques et ressources candidates non référencées
 
-- **87 fichiers** (74.4 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **60 candidats** pour **1.6 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **161 fichiers** (107.1 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
+- **124 candidats** pour **21.6 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |
 | ---: | --- |
-| 85.7 Kio | `assets/sprites/turrets/tesla/tier3/turret_base.png` |
-| 83.7 Kio | `assets/sprites/turrets/railgun/tier3/turret_base.png` |
-| 83.3 Kio | `assets/sprites/turrets/scatter/tier3/turret_base.png` |
-| 80.5 Kio | `assets/sprites/turrets/tesla/effects/turret_charge.png` |
-| 79.4 Kio | `assets/sprites/turrets/scatter/effects/turret_charge.png` |
-| 73.7 Kio | `assets/sprites/turrets/railgun/effects/turret_charge.png` |
-| 66.3 Kio | `assets/sprites/turrets/tesla/tier2/turret_base.png` |
-| 66.2 Kio | `assets/sprites/turrets/railgun/tier2/turret_base.png` |
-| 66.2 Kio | `assets/sprites/turrets/scatter/tier2/turret_base.png` |
-| 65.9 Kio | `assets/sprites/turrets/tesla/tier1/turret_base.png` |
-| 64.8 Kio | `assets/sprites/hd/manifest-sprites.json` |
-| 64.8 Kio | `assets/sprites/turrets/railgun/tier1/turret_base.png` |
-| 64.8 Kio | `assets/sprites/turrets/scatter/tier1/turret_base.png` |
-| 55.2 Kio | `assets/sprites/turrets/effects/turret_explosion.png` |
-| 48.9 Kio | `assets/sprites/turrets/tesla/tier3/turret_cannon.png` |
-| 47.6 Kio | `assets/sprites/turrets/tesla/tier1/turret_cannon.png` |
-| 43.5 Kio | `assets/sprites/turrets/tesla/effects/turret_muzzle_flash.png` |
-| 41.3 Kio | `assets/sprites/turrets/tesla/tier2/turret_cannon.png` |
-| 40.4 Kio | `assets/sprites/turrets/scatter/effects/turret_muzzle_flash.png` |
-| 39.8 Kio | `assets/sprites/turrets/railgun/effects/turret_muzzle_flash.png` |
-| 35.7 Kio | `assets/sprites/turrets/railgun/tier2/turret_cannon.png` |
-| 30.1 Kio | `assets/sprites/turrets/railgun/tier3/turret_cannon.png` |
-| 29.0 Kio | `assets/sprites/turrets/tesla/effects/turret_projectile.png` |
-| 28.2 Kio | `assets/sprites/turrets/railgun/tier1/turret_cannon.png` |
-| 22.9 Kio | `assets/sprites/turrets/scatter/effects/turret_projectile.png` |
+| 946.5 Kio | `assets/sprites/magnet15.png` |
+| 905.1 Kio | `assets/sprites/magnet14.png` |
+| 900.9 Kio | `assets/sprites/magnet20.png` |
+| 898.0 Kio | `assets/sprites/magnet19.png` |
+| 891.1 Kio | `assets/sprites/magnet13.png` |
+| 876.4 Kio | `assets/sprites/magnet18.png` |
+| 830.4 Kio | `assets/sprites/magnet17.png` |
+| 824.3 Kio | `assets/sprites/magnet12.png` |
+| 809.1 Kio | `assets/sprites/magnet11.png` |
+| 801.5 Kio | `assets/sprites/magnet16.png` |
+| 702.8 Kio | `assets/sprites/equipment/unit_50.png` |
+| 543.7 Kio | `assets/sprites/equipment/unit_62.png` |
+| 484.6 Kio | `assets/sprites/module_button_call.png` |
+| 464.8 Kio | `assets/sprites/equipment/unit_36.png` |
+| 454.4 Kio | `assets/sprites/equipment/unit_40.png` |
+| 454.2 Kio | `assets/sprites/equipment/unit_35.png` |
+| 431.8 Kio | `assets/sprites/equipment/unit_61.png` |
+| 425.6 Kio | `assets/sprites/equipment/unit_20.png` |
+| 413.8 Kio | `assets/sprites/equipment/unit_15.png` |
+| 409.1 Kio | `assets/sprites/equipment/unit_30.png` |
+| 409.0 Kio | `assets/sprites/module_button_nuke.png` |
+| 356.5 Kio | `assets/sprites/equipment/unit_03.png` |
+| 351.7 Kio | `assets/sprites/equipment/unit_01.png` |
+| 351.0 Kio | `assets/sprites/equipment/unit_02.png` |
+| 345.2 Kio | `assets/sprites/equipment/unit_00.png` |
 
 ## 4. Dossiers présents dans le dépôt mais exclus de l'export
 
-Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*`.
+Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png`.
 
 | Dossier | Taille sur disque |
 | --- | ---: |
-| `build/` | 3.1 Gio |
-| `android/` | 1.6 Gio |
-| `tools/` | 292.7 Mio |
+| `build/` | 17.1 Gio |
+| `android/` | 1.7 Gio |
+| `tools/` | 293.1 Mio |
 | `apk2-work/` | 192.4 Mio |
 | `apk-work/` | 155.7 Mio |
-| `docs/` | 140.0 Mio |
+| `docs/` | 141.8 Mio |
 
 ## 5. Paquets Android et exécutables présents
 
 | Paquet | Taille |
 | --- | ---: |
 | `build/android/GalaxySiege3-0.10.0-release.apk` | 290.1 Mio (304237280 o) |
+| `build/android/GalaxySiegeReborn-0.10.1-release.apk` | 286.8 Mio (300696905 o) |
 | `build/android/GalaxySiegeReborn-0.10.0-release.apk` | 245.1 Mio (256978677 o) |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 194.6 Mio (204013934 o) |
 | `build/android/GalaxySiege3-0.10.0.apk` | 154.3 Mio (161775388 o) |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 151.8 Mio (159132753 o) |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 153.3 Mio (160714551 o) |
+| `build/android/GalaxySiegeReborn-0.10.1-release.aab` | 144.2 Mio (151242714 o) |
 | `build/windows/GalaxySiege3.exe` | 117.8 Mio (123493184 o) |
 | `build/android/GalaxySiege3-0.10.0.aab` | 61.1 Mio (64030157 o) |
 
@@ -142,14 +144,24 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 - Par groupe : `assets` 10.2 Mio, `dex` 1.7 Mio, `media` 386.2 Kio, `native` 141.5 Mio, `other` 56.5 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
-#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 151.8 Mio
+#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 153.3 Mio
 - Par architecture : `arm64-v8a` 23.3 Mio, `armeabi-v7a` 24.7 Mio
-- Par groupe : `assets` 100.1 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 413.6 Kio
+- Par groupe : `assets` 101.8 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 345.0 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
 #### `build/android/GalaxySiegeReborn-0.10.0-release.apk` — 245.1 Mio
 - Par architecture : `arm64-v8a` 69.1 Mio, `armeabi-v7a` 72.4 Mio
 - Par groupe : `assets` 100.8 Mio, `dex` 1.7 Mio, `media` 386.2 Kio, `native` 141.5 Mio, `other` 59.7 Kio
+- Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
+
+#### `build/android/GalaxySiegeReborn-0.10.1-release.aab` — 144.2 Mio
+- Par architecture : `arm64-v8a` 23.3 Mio, `armeabi-v7a` 24.7 Mio, `x86_64` 24.6 Mio
+- Par groupe : `assets` 68.1 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 72.7 Mio, `other` 347.8 Kio
+- Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
+
+#### `build/android/GalaxySiegeReborn-0.10.1-release.apk` — 286.8 Mio
+- Par architecture : `arm64-v8a` 69.1 Mio, `armeabi-v7a` 72.4 Mio, `x86_64` 71.9 Mio
+- Par groupe : `assets` 70.3 Mio, `dex` 1.7 Mio, `media` 714.1 Kio, `native` 213.4 Mio, `other` 59.7 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
 ## 6. Pistes d'optimisation priorisées

@@ -78,7 +78,7 @@ static func _draw_preview(overlay, state: ShipState, preview: ShipModule,
 			GEOMETRY.RANGE_COLOR, GEOMETRY.RANGE_WIDTH, true)
 	# Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
 	HangarAssets.draw_layers(overlay, preview_position,
-		HangarAssets.module_layers(preview,
+		HangarAssets.mounted_layers(preview,
 			state.ship_level if state != null else preview.level),
 		GEOMETRY.PREVIEW_LAYER_SCALE, GEOMETRY.PREVIEW_ALPHA)
 

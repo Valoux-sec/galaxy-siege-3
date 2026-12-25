@@ -32,7 +32,7 @@ EXPECTED_PACKAGE="galaxysiegereborn.apk"
 EXPECTED_LABEL="Galaxy Siege: Reborn"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$LOCALAPPDATA_WIN/Temp/godot_export_setup/bundletool.jar}"
 # Ne pas écraser les artefacts historiques de build/android/.
-OUT="${1:-build/android/GalaxySiegeReborn-0.10.0-release.aab}"
+OUT="${1:-build/android/GalaxySiegeReborn-0.10.1-release.aab}"
 
 for path in "$JAVA_HOME" "$ANDROID_HOME" "$KEYSTORE" "$PASSWORD_FILE" "$BUNDLETOOL_JAR" "android/build"; do
   if [ ! -e "$path" ]; then
@@ -49,7 +49,7 @@ fi
 # Godot ne doit pas importer le template Android (sinon Gradle voit des
 # res/*.webp.import et échoue). Ces fichiers sont générés et ignorés par Git.
 touch android/build/.gdignore
-find android/build -type f -name '*.import' -delete
+find android/build/res -type f -name '*.import' -delete
 
 export JAVA_HOME ANDROID_HOME
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
@@ -60,7 +60,7 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
 GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(tr -d '\r\n' < "$PASSWORD_FILE")"
 
 mkdir -p "$(dirname "$OUT")"
-"$GODOT" --headless --verbose --path "$ROOT" \
+"$GODOT" --headless --path "$ROOT" \
   --export-release "Android AAB Release" "$OUT"
 
 if [ ! -f "$OUT" ]; then

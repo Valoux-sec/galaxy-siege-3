@@ -71,6 +71,7 @@ static func draw(overlay: Control, model: Dictionary, state: ShipState,
 		button_visibility_data: Dictionary = {}) -> void:
 	## Point d'entrée unique appelé par `MapOverlay._draw()`.
 	_draw_background(overlay, view_offset, center_offset, stage_size, pulse_time)
+	overlay.draw_rect(Rect2(Vector2.ZERO, stage_size), Color("030e2468"))
 	_draw_decorations(overlay, model, view_offset, center_offset, stage_size)
 	_draw_links(overlay, model, view_offset, center_offset, stage_size, pulse_time)
 	_draw_nodes(overlay, model, view_offset, pulse_time, center_offset, stage_size)
@@ -299,6 +300,9 @@ static func _draw_links(overlay: Control, model: Dictionary,
 			var level_pos := clampf((float(link["x"]) - MAP_MODEL.CENTER.x)
 				/ MAP_MODEL.X_STEP, 0.0, float(MAP_MODEL.TOTAL_LEVELS - 1))
 			var spark: Color = PALETTES.zone_palette(int(level_pos))["accent"] as Color
+			var extent := Vector2(length * 0.5, 0).rotated(rotation)
+			overlay.draw_line(center - extent, center + extent, Color(spark, 0.18), 5.0, true)
+			overlay.draw_line(center - extent, center + extent, Color("89e4ffb5"), 1.5, true)
 			var along := fposmod(pulse_time * 0.35 + float(link["x"]) * 0.001, 1.0)
 			var local := Vector2((along - 0.5) * length, 0.0).rotated(rotation)
 			var spark_at := center + local
@@ -369,17 +373,20 @@ static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector
 			_draw_texture_centered(overlay, planet_texture, lock_texture,
 				center + GEOMETRY.LOCK_OFFSET, GEOMETRY.LOCK_SCALE, GEOMETRY.LOCK_TINT)
 		var label_scale := float(node["labelScale"])
-		var label_position := center + GEOMETRY.LABEL_OFFSET * label_scale
+		var label_position := (center + GEOMETRY.LABEL_OFFSET * maxf(0.88, label_scale)).round()
 		var label := str(node["name"])
 		var label_size := maxi(GEOMETRY.LABEL_MIN_SIZE, int(GEOMETRY.LABEL_BASE_SIZE * label_scale))
 		## Un libellé coupé par le bord du plateau n'est pas dessiné : la planète
 		## peut entrer par le bord, mais jamais un fragment de texte.
-		var text_half := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			label_size).x * 0.5
-		if label_position.x - text_half >= 0.0 and label_position.x + text_half <= stage_size.x:
-			overlay.draw_string(font, label_position + GEOMETRY.LABEL_SHADOW, label,
-				HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LABEL_WIDTH, label_size,
-				GEOMETRY.LABEL_COLOR)
+		var width := ceilf(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x)
+		var start := label_position - Vector2(floorf(width * 0.5), 0)
+		var chip := Rect2(start - Vector2(6, label_size + 2), Vector2(width + 12, label_size + 7))
+		if Rect2(Vector2.ZERO, stage_size).encloses(chip):
+			var current := bool(node["current"])
+			overlay.draw_rect(chip, Color("041328e6"))
+			overlay.draw_rect(chip, Color("ffbc5890") if current else Color("447aaa90"), false, 1)
+			overlay.draw_string(font, start, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+				label_size, GEOMETRY.FOCUS_TINT if current else GEOMETRY.LABEL_COLOR)
 		if bool(node["current"]):
 			var ship_texture := HangarAssets.texture(GEOMETRY.SHIP_TEXTURE,
 				int(pulse_time * GEOMETRY.SHIP_FRAME_RATE) % 8)
@@ -406,23 +413,11 @@ static func _draw_focus(overlay: Control, node: Dictionary, view_offset: Vector2
 		return
 	var center := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
 	var breathe := 1.0 + 0.05 * sin(pulse_time * 5.0)
-	var texture := HangarAssets.texture(GEOMETRY.FOCUS_TEXTURE, 0)
-	if texture == null:
-		overlay.draw_arc(center, GEOMETRY.FOCUS_FALLBACK_RADIUS, 0.0, TAU,
-			GEOMETRY.FOCUS_FALLBACK_POINTS, GEOMETRY.FOCUS_FALLBACK_COLOR, 1.0)
-		return
-	var natural := HangarAssets.display_size(texture)
-	var half := natural / 2.0
-	# Pic_selectCorner est un coin en L orienté vers le bas-droite. Chaque
-	# coin du cadre doit recevoir un quart de tour de plus pour refermer le
-	# rectangle autour de la planète.
-	for corner in GEOMETRY.FOCUS_CORNERS:
-		var pair: Array = corner
-		var target: Vector2 = center + (pair[0] as Vector2) * breathe
-		overlay.draw_set_transform(target, float(pair[1]), Vector2.ONE)
-		overlay.draw_texture_rect(texture, Rect2(-half, natural), false,
-			GEOMETRY.FOCUS_TINT)
-	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var radius := GEOMETRY.FOCUS_RADIUS * breathe
+	overlay.draw_arc(center, radius, 0, TAU, 64, Color("ffbc583d"), 4.0, true)
+	for part in range(4):
+		var angle := part * PI * 0.5 + 0.14
+		overlay.draw_arc(center, radius, angle, angle + 1.29, 24, GEOMETRY.FOCUS_TINT, 1.8, true)
 
 
 static func _draw_description(overlay: Control, node: Dictionary) -> void:
@@ -434,9 +429,15 @@ static func _draw_description(overlay: Control, node: Dictionary) -> void:
 		else "%s %d" % [DataStore.get_text("DANGER", "default"), int(node["level"])]
 	var state_color: Color = GEOMETRY.DESC_STATE_COMPLETED if completed \
 		else GEOMETRY.DESC_STATE_OPEN
-	overlay.draw_string(font, GEOMETRY.DESC_NAME_POSITION, str(node["name"]),
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.DESC_WIDTH, GEOMETRY.DESC_NAME_SIZE,
-		GEOMETRY.DESC_NAME_COLOR)
+	var title := str(node["name"])
+	var title_size := GEOMETRY.DESC_NAME_SIZE
+	while title_size > 8 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, title_size).x > GEOMETRY.DESC_WIDTH:
+		title_size -= 1
+	overlay.draw_rect(Rect2(173, 386, 187, 80), Color("06162ae8"))
+	overlay.draw_rect(Rect2(173, 386, 2, 80), Color("66e5ff"))
+	overlay.draw_string(font, GEOMETRY.DESC_NAME_POSITION, title,
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.DESC_WIDTH, title_size, GEOMETRY.DESC_NAME_COLOR)
 	overlay.draw_string(font, GEOMETRY.DESC_STATE_POSITION, state_text,
 		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.DESC_WIDTH, GEOMETRY.DESC_STATE_SIZE,
 		state_color)

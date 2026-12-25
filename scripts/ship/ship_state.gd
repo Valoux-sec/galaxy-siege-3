@@ -598,19 +598,19 @@ func apply_touch_settings(settings: Dictionary) -> void:
 	## invalide retombe sur le réglage par défaut sans jamais bloquer le jeu.
 	var mode := str(settings.get("touchMode", "float"))
 	touch_mode = mode if mode in ["fixed", "dynamic"] else "float"
-	touch_left_handed = bool(settings.get("leftHanded", false))
-	touch_anchor_slot = clampi(int(settings.get("anchorSlot", 0)), 0, 1)
-	touch_scale = clampf(float(settings.get("scale", 1.0)), 0.75, 1.35)
-	touch_opacity = clampf(float(settings.get("opacity", 1.0)), 0.25, 1.0)
-	touch_sensitivity = clampf(float(settings.get("sensitivity", 1.0)), 0.5, 2.0)
+	touch_left_handed = App.saved_flag(settings.get("leftHanded"), false)
+	touch_anchor_slot = clampi(int(App.saved_number(settings.get("anchorSlot"), 0)), 0, 1)
+	touch_scale = clampf(App.saved_number(settings.get("scale"), 1.0), 0.75, 1.35)
+	touch_opacity = clampf(App.saved_number(settings.get("opacity"), 1.0), 0.25, 1.0)
+	touch_sensitivity = clampf(App.saved_number(settings.get("sensitivity"), 1.0), 0.5, 2.0)
 	var quality := str(settings.get("effectsQuality", ""))
 	if quality not in ["low", "medium", "high"]:
 		# Anciennes sauvegardes : le booléen effets réduits donne faible/élevé.
-		quality = "low" if bool(settings.get("reducedEffects", false)) else "high"
+		quality = "low" if App.saved_flag(settings.get("reducedEffects"), false) else "high"
 	effects_quality = quality
 	reduced_effects = quality == "low"
-	fps_cap = 30 if int(settings.get("fpsCap", 60)) == 30 else 60
-	touch_haptics_enabled = bool(settings.get("haptics", true))
+	fps_cap = 30 if int(App.saved_number(settings.get("fpsCap"), 60)) == 30 else 60
+	touch_haptics_enabled = App.saved_flag(settings.get("haptics"), true)
 
 
 func cycle_touch_setting(setting: String) -> void:
@@ -752,7 +752,7 @@ static func migrate_save(data: Dictionary) -> Dictionary:
 		# Version 3 : trois profils graphiques et limite 30/60 FPS.
 		if not accessibility.has("effectsQuality"):
 			accessibility["effectsQuality"] = "low" \
-				if bool(accessibility.get("reducedEffects", false)) else "high"
+				if App.saved_flag(accessibility.get("reducedEffects"), false) else "high"
 		if not accessibility.has("fpsCap"):
 			accessibility["fpsCap"] = 60
 	if version <= 2:
@@ -803,6 +803,21 @@ func from_dict(data: Dictionary) -> bool:
 	if version > SAVE_VERSION:
 		error = "sauvegarde trop récente (version %d)" % version
 		return false
+	# Refuser les champs de progression mal typés avant toute conversion.
+	# Le lecteur peut alors se rabattre sur la copie précédente.
+	for key in ["portSize", "crystals", "nextId", "shipLevel", "crystalsR", "crystalsG",
+			"crystalsB", "crystals_r", "crystals_g", "crystals_b", "engineers", "ingenersCount",
+			"currentLevelX", "currentLevelY", "completedLevelX", "completedLevelY", "tries",
+			"score", "farmBestWave", "farmRuns", "farmBestCombo", "farmTotalCrystals"]:
+		if data.has(key) and not _is_finite_integer(data[key]):
+			error = "compteur de sauvegarde invalide : %s" % key
+			return false
+	for key in ["level", "completed"]:
+		var coords: Variant = data.get(key)
+		if coords is Dictionary and (not _is_finite_integer(coords.get("x", 0)) \
+				or not _is_finite_integer(coords.get("y", 0))):
+			error = "coordonnées de progression invalides : %s" % key
+			return false
 	var migrated := migrate_save(data)
 	# La lecture est transactionnelle : une sauvegarde corrompue ne doit pas
 	# laisser un profil partiellement chargé (modules déjà ajoutés, progression
@@ -973,16 +988,14 @@ func _adopt(candidate: ShipState) -> void:
 
 
 func load_from_file(path: String) -> bool:
-	# Les captures CLI ne lisent jamais le profil réel du joueur : elles
-	# démarrent sur un état par défaut reproductible, sans écriture.
-	if not App.capture_ui.is_empty() and _save_key(path) == _save_key(PROFILE_PATH):
+	# Les tests et captures utilisent un profil isolé, sans lecture du profil réel.
+	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
 		return false
 	## Après une coupure entre le renommage de l'ancienne sauvegarde et celui
 	## du fichier temporaire, le fichier principal peut manquer ou être
 	## incomplet. `.bak` est alors le dernier profil complet connu.
-	## Un `.tmp` complet est une sauvegarde qui n'a pas pu être renommée
-	## (kill pendant l'écriture). Il est plus récent que le principal : le
-	## lire en premier évite de ressusciter l'ancien profil après un reset.
+	## Un temporaire récent et complet peut contenir le dernier tour.
+	## Plus ancien que le profil publié, il ne sert que de dernier recours.
 	var candidates: Array = []
 	var reset_marker := path + ".reset"
 	var stale_reset_marker := ""
@@ -990,12 +1003,16 @@ func load_from_file(path: String) -> bool:
 		# Un marqueur plus ancien que le profil principal ne doit pas écraser
 		# une progression plus récente, mais reste un secours si ce profil
 		# devient illisible.
-		if _reset_marker_is_fresh(path, reset_marker):
+		if _candidate_is_fresh(path, reset_marker):
 			candidates.append(reset_marker)
 		else:
 			stale_reset_marker = reset_marker
-	if FileAccess.file_exists(path + ".tmp"):
-		candidates.append(path + ".tmp")
+	var temporary := path + ".tmp"
+	var old_temporary := false
+	if FileAccess.file_exists(temporary):
+		old_temporary = not _candidate_is_fresh(path, temporary)
+		if not old_temporary:
+			candidates.append(temporary)
 	candidates.append(path)
 	# Les secours les plus récents d'abord : un `.bak` postérieur au marqueur
 	# doit gagner, sinon une vieille photo de reset écraserait une progression
@@ -1008,6 +1025,8 @@ func load_from_file(path: String) -> bool:
 			fallbacks.append(path + suffix)
 	fallbacks.sort_custom(_newer_candidate)
 	candidates.append_array(fallbacks)
+	if old_temporary:
+		candidates.append(temporary)
 	var had_candidate := false
 	for candidate_value in candidates:
 		var candidate := str(candidate_value)
@@ -1018,7 +1037,7 @@ func load_from_file(path: String) -> bool:
 		if file == null:
 			continue
 		var json_text := file.get_as_text()
-		var parsed: Variant = JSON.parse_string(json_text)
+		var parsed: Variant = App.parse_saved_json(json_text)
 		file.close()
 		if typeof(parsed) != TYPE_DICTIONARY:
 			continue
@@ -1054,17 +1073,19 @@ static func _newer_candidate(a: String, b: String) -> bool:
 	var a_time := FileAccess.get_modified_time(App.absolute_path(a))
 	var b_time := FileAccess.get_modified_time(App.absolute_path(b))
 	if a_time == b_time:
-		return a.ends_with(".reset")
+		# Ordre strict, y compris si les deux fichiers portent le même suffixe.
+		var priority := {".reset": 0, ".prev": 1, ".bak": 2}
+		return int(priority.get("." + a.get_extension(), 3)) < int(priority.get("." + b.get_extension(), 3))
 	return a_time > b_time
 
 
 static func _save_key(path: String) -> String:
 	## Comparaison de chemins indépendante du séparateur et de la casse Windows.
 	if path.begins_with("user://") or path.begins_with("res://"):
-		return ProjectSettings.globalize_path(path).to_lower()
+		return ProjectSettings.globalize_path(path).simplify_path().to_lower()
 	if path.is_absolute_path():
-		return path.to_lower()
-	return ProjectSettings.globalize_path("res://" + path).to_lower()
+		return path.simplify_path().to_lower()
+	return ProjectSettings.globalize_path("res://" + path).simplify_path().to_lower()
 
 
 static func is_save_protected(path: String) -> bool:
@@ -1089,10 +1110,27 @@ func _persist_recovered_profile(path: String) -> bool:
 	var json_text := to_json() + "\n"
 	if not _rewrite_recovered_save(path, json_text):
 		return false
+	# Le temporaire d'origine reste intact durant toute la réparation.
+	# Une fois la cible restaurée, ne jamais relire ce temporaire obsolète.
+	if FileAccess.file_exists(path + ".tmp"):
+		DirAccess.remove_absolute(App.absolute_path(path + ".tmp"))
 	if not _rewrite_recovered_save(path + ".bak", json_text):
 		push_warning("[ShipState] secours non réécrit")
 		return false
 	return true
+
+
+func _finish_write(file: FileAccess, contents: String, temporary: String) -> bool:
+	# Un disque plein ne doit jamais provoquer la rotation des copies.
+	var written := file.store_string(contents)
+	file.flush()
+	var complete := written and file.get_error() == OK \
+		and file.get_position() == contents.to_utf8_buffer().size()
+	file.close()
+	if not complete:
+		DirAccess.remove_absolute(temporary)
+		error = "écriture incomplète : %s" % temporary.get_file()
+	return complete
 
 
 func _rewrite_recovered_save(path: String, json_text: String) -> bool:
@@ -1101,7 +1139,7 @@ func _rewrite_recovered_save(path: String, json_text: String) -> bool:
 	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
 		push_warning("[ShipState] profil réel non réparé en mode test")
 		return false
-	var temporary := path + ".tmp"
+	var temporary := path + ".repair"
 	## `.prev` est l'archive interne du writer et ne doit jamais être
 	## supprimée avant le succès final.
 	var previous := path + ".prev"
@@ -1109,11 +1147,12 @@ func _rewrite_recovered_save(path: String, json_text: String) -> bool:
 	if file == null:
 		push_warning("[ShipState] réparation impossible : écriture temporaire")
 		return false
-	file.store_string(json_text)
-	file.flush()
-	file.close()
+	if not _finish_write(file, json_text, temporary):
+		return false
+	# Si le fichier .prev est le dernier profil valide, ne pas l'écraser
+	# avant publication. Le fichier utilisé lors du renommage est distinct.
 	if FileAccess.file_exists(previous):
-		DirAccess.remove_absolute(previous)
+		previous = path + ".repair.prev"
 	if FileAccess.file_exists(path):
 		var archive_error := DirAccess.rename_absolute(path, previous)
 		if archive_error != OK:
@@ -1139,6 +1178,12 @@ func save_reset_to_file(path: String, force := false) -> bool:
 	## gagner. L'écriture normale déplace l'ancien profil dans `.bak` ; le
 	## secours est ensuite remplacé par le profil reset pour éviter qu'une
 	## corruption ultérieure ne ressuscite l'ancienne progression.
+	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
+		error = "réinitialisation du profil réel interdite pendant les tests"
+		return false
+	if is_save_protected(path) and not force:
+		error = "sauvegarde illisible conservée : réinitialisation refusée"
+		return false
 	if not _write_reset_marker(path):
 		return false
 	if not save_to_file(path, force, true):
@@ -1150,7 +1195,7 @@ func save_reset_to_file(path: String, force := false) -> bool:
 	return true
 
 
-func _reset_marker_is_fresh(path: String, marker: String) -> bool:
+func _candidate_is_fresh(path: String, marker: String) -> bool:
 	## Le marqueur n'est prioritaire que s'il a été écrit après le profil
 	## principal. Sans profil principal (kill pendant le reset), il gagne.
 	var absolute_profile := App.absolute_path(path)
@@ -1172,9 +1217,8 @@ func _write_reset_marker(path: String) -> bool:
 	if file == null:
 		error = "marqueur de reset impossible : %s" % path
 		return false
-	file.store_string(to_json() + "\n")
-	file.flush()
-	file.close()
+	if not _finish_write(file, to_json() + "\n", temporary):
+		return false
 	if FileAccess.file_exists(marker):
 		var remove_error := DirAccess.remove_absolute(marker)
 		if remove_error != OK:
@@ -1211,9 +1255,8 @@ func _mirror_reset_backup(path: String) -> bool:
 	if file == null:
 		error = "copie de secours impossible : %s" % path
 		return false
-	file.store_string(to_json() + "\n")
-	file.flush()
-	file.close()
+	if not _finish_write(file, to_json() + "\n", temporary):
+		return false
 	if FileAccess.file_exists(backup):
 		var remove_error := DirAccess.remove_absolute(backup)
 		if remove_error != OK:
@@ -1278,7 +1321,7 @@ func import_code(code: String, save_path: String = "") -> Dictionary:
 		FileAccess.COMPRESSION_DEFLATE)
 	if json_bytes.is_empty():
 		return {"ok": false, "code": "format"}
-	var parsed: Variant = JSON.parse_string(json_bytes.get_string_from_utf8())
+	var parsed: Variant = App.parse_saved_json(json_bytes.get_string_from_utf8())
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {"ok": false, "code": "format"}
 	var payload := parsed as Dictionary
@@ -1326,9 +1369,8 @@ func save_to_file(path: String, force := false, keep_reset_marker := false) -> b
 	if file == null:
 		error = "écriture impossible : %s" % path
 		return false
-	file.store_string(to_json() + "\n")
-	file.flush()
-	file.close()
+	if not _finish_write(file, to_json() + "\n", temporary):
+		return false
 	if FileAccess.file_exists(absolute):
 		DirAccess.remove_absolute(backup)
 		var backup_error := DirAccess.rename_absolute(absolute, backup)
@@ -1351,7 +1393,7 @@ func save_to_file(path: String, force := false, keep_reset_marker := false) -> b
 	if not keep_reset_marker and not _clear_reset_marker(path):
 		push_warning("[ShipState] marqueur de reset non supprimé ; marqueur aligné sur le profil")
 		_write_reset_marker(path)
-		error = ""
+	error = ""
 	return true
 
 func _archive_unreadable(path: String) -> void:
@@ -1567,7 +1609,7 @@ func _load_progress(data: Dictionary) -> bool:
 	crystals_g = maxi(0, int(data.get("crystalsG", data.get("crystals_g", 1))))
 	crystals_b = maxi(0, int(data.get("crystalsB", data.get("crystals_b", 1))))
 	engineers = maxi(0, int(data.get("engineers", data.get("ingenersCount", 3))))
-	var level_data: Variant = data.get("level", {})
+	var level_data: Variant = data.get("level")
 	var raw_level_x := 0
 	var raw_level_y := 0
 	if typeof(level_data) == TYPE_DICTIONARY:
@@ -1577,7 +1619,7 @@ func _load_progress(data: Dictionary) -> bool:
 		raw_level_x = int(data.get("currentLevelX", 0))
 		raw_level_y = int(data.get("currentLevelY", 0))
 	current_level = Vector2i(clampi(raw_level_x, 0, 127), clampi(raw_level_y, -2, 2))
-	var completed_data: Variant = data.get("completed", {})
+	var completed_data: Variant = data.get("completed")
 	var raw_completed_x := -1
 	var raw_completed_y := 0
 	if typeof(completed_data) == TYPE_DICTIONARY:
@@ -1597,7 +1639,7 @@ func _load_progress(data: Dictionary) -> bool:
 	var raw_levels: Variant = data.get("levels", {})
 	if typeof(raw_levels) == TYPE_DICTIONARY:
 		for key in raw_levels.keys():
-			if bool(raw_levels[key]):
+			if App.saved_flag(raw_levels[key]):
 				_add_completed_level_key(str(key))
 	elif typeof(raw_levels) == TYPE_ARRAY:
 		for value in raw_levels:
@@ -1619,7 +1661,9 @@ func _load_progress(data: Dictionary) -> bool:
 					value.get("level", 1), seen_modules)
 	elif typeof(raw_unlocked) == TYPE_DICTIONARY:
 		for key in raw_unlocked.keys():
-			_append_unlocked_module(key, raw_unlocked[key], seen_modules)
+			# Les clés JSON de l'ancien format sont toujours des chaînes.
+			if str(key).is_valid_int():
+				_append_unlocked_module(int(str(key)), raw_unlocked[key], seen_modules)
 	if unlocked_modules.is_empty():
 		for pair in ProgressRules.starting_unlocked():
 			unlocked_modules.append(pair.duplicate())
@@ -1639,12 +1683,13 @@ func _load_progress(data: Dictionary) -> bool:
 		containers.append(container_value)
 	var raw_achievements: Variant = data.get("achievements", {})
 	if typeof(raw_achievements) == TYPE_DICTIONARY:
-		achievements = (raw_achievements as Dictionary).duplicate(true)
+		for key in (raw_achievements as Dictionary).keys():
+			achievements[str(key)] = App.saved_flag(raw_achievements[key])
 	achievement_counts.clear()
 	var raw_counts: Variant = data.get("achievementCounts", {})
 	if typeof(raw_counts) == TYPE_DICTIONARY:
 		for key in (raw_counts as Dictionary).keys():
-			achievement_counts[str(key)] = maxi(0, int((raw_counts as Dictionary)[key]))
+			achievement_counts[str(key)] = maxi(0, int(App.saved_number((raw_counts as Dictionary)[key])))
 	for key in achievements.keys():
 		if bool(achievements[key]):
 			achievement_counts[str(key)] = maxi(int(achievement_counts.get(str(key), 0)),
@@ -1706,18 +1751,18 @@ func _load_daily_challenge(raw: Variant) -> void:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return
 	var saved := raw as Dictionary
-	daily_runs = maxi(0, int(saved.get("runs", 0)))
-	daily_best_wave = maxi(0, int(saved.get("bestWave", 0)))
+	daily_runs = maxi(0, int(App.saved_number(saved.get("runs"))))
+	daily_best_wave = maxi(0, int(App.saved_number(saved.get("bestWave"))))
 	var date_value := str(saved.get("date", ""))
 	if not DAILY_CHALLENGE.is_valid_date_key(date_value):
 		return
 	daily_date = date_value
-	daily_attempted = bool(saved.get("attempted", false))
+	daily_attempted = App.saved_flag(saved.get("attempted"), false)
 	if daily_attempted:
-		daily_wave = maxi(0, int(saved.get("wave", 0)))
-		daily_combo = maxi(0, int(saved.get("combo", 0)))
-		daily_reward = clampi(int(saved.get("reward", 0)), 0, DAILY_CHALLENGE.REWARD_CAP)
-		daily_extracted = bool(saved.get("extracted", false))
+		daily_wave = maxi(0, int(App.saved_number(saved.get("wave"))))
+		daily_combo = maxi(0, int(App.saved_number(saved.get("combo"))))
+		daily_reward = clampi(int(App.saved_number(saved.get("reward"))), 0, DAILY_CHALLENGE.REWARD_CAP)
+		daily_extracted = App.saved_flag(saved.get("extracted"), false)
 
 
 func battle_career_dict() -> Dictionary:
@@ -1749,28 +1794,28 @@ func _load_battle_records(data: Dictionary) -> void:
 				continue
 			var entry: Dictionary = raw_entry
 			battle_records[key] = {
-				"clears": maxi(0, int(entry.get("clears", 0))),
-				"levelNumber": maxi(0, int(entry.get("levelNumber", 0))),
-				"bestRating": maxi(0, int(entry.get("bestRating", 0))),
-				"bestDamage": maxi(0, int(entry.get("bestDamage", 0))),
-				"bestTime": maxi(0, int(entry.get("bestTime", 0))),
-				"bestAccuracy": clampi(int(entry.get("bestAccuracy", 0)), 0, 100),
-				"bestBonus": maxi(0, int(entry.get("bestBonus", 0))),
-				"bestWeaponType": maxi(0, int(entry.get("bestWeaponType", 0))),
-				"bestWeaponDamage": maxi(0, int(entry.get("bestWeaponDamage", 0))),
+				"clears": maxi(0, int(App.saved_number(entry.get("clears")))),
+				"levelNumber": maxi(0, int(App.saved_number(entry.get("levelNumber")))),
+				"bestRating": maxi(0, int(App.saved_number(entry.get("bestRating")))),
+				"bestDamage": maxi(0, int(App.saved_number(entry.get("bestDamage")))),
+				"bestTime": maxi(0, int(App.saved_number(entry.get("bestTime")))),
+				"bestAccuracy": clampi(int(App.saved_number(entry.get("bestAccuracy"))), 0, 100),
+				"bestBonus": maxi(0, int(App.saved_number(entry.get("bestBonus")))),
+				"bestWeaponType": maxi(0, int(App.saved_number(entry.get("bestWeaponType")))),
+				"bestWeaponDamage": maxi(0, int(App.saved_number(entry.get("bestWeaponDamage")))),
 				"bestWeaponName": str(entry.get("bestWeaponName", "")),
 			}
 	var raw_career: Variant = data.get("battleCareer", {})
 	var career: Dictionary = raw_career if typeof(raw_career) == TYPE_DICTIONARY else {}
-	career_battles = maxi(0, int(career.get("battles", 0)))
-	career_wins = maxi(0, int(career.get("wins", 0)))
-	career_losses = maxi(0, int(career.get("losses", 0)))
-	career_damage_dealt = maxi(0, int(career.get("damageDealt", 0)))
-	career_damage_taken = maxi(0, int(career.get("damageTaken", 0)))
-	career_kills = maxi(0, int(career.get("kills", 0)))
-	career_shots = maxi(0, int(career.get("shots", 0)))
-	career_hits = maxi(0, int(career.get("hits", 0)))
-	career_bonus_crystals = maxi(0, int(career.get("bonusCrystals", 0)))
+	career_battles = maxi(0, int(App.saved_number(career.get("battles"))))
+	career_wins = maxi(0, int(App.saved_number(career.get("wins"))))
+	career_losses = maxi(0, int(App.saved_number(career.get("losses"))))
+	career_damage_dealt = maxi(0, int(App.saved_number(career.get("damageDealt"))))
+	career_damage_taken = maxi(0, int(App.saved_number(career.get("damageTaken"))))
+	career_kills = maxi(0, int(App.saved_number(career.get("kills"))))
+	career_shots = maxi(0, int(App.saved_number(career.get("shots"))))
+	career_hits = maxi(0, int(App.saved_number(career.get("hits"))))
+	career_bonus_crystals = maxi(0, int(App.saved_number(career.get("bonusCrystals"))))
 
 
 func level_record(level_x: int, level_y: int) -> Dictionary:

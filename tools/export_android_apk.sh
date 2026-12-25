@@ -38,8 +38,8 @@ KEYSTORE="${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-$LOCALAPPDATA_WIN/Android/keyst
 KEY_ALIAS="${GODOT_ANDROID_KEYSTORE_RELEASE_USER:-galaxysiege}"
 PASSWORD_FILE="${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD_FILE:-$LOCALAPPDATA_WIN/Android/keystores/galaxy-siege-release-password.txt}"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$LOCALAPPDATA_WIN/Temp/godot_export_setup/bundletool.jar}"
-IN="${AAB:-build/android/GalaxySiegeReborn-0.10.0-release.aab}"
-OUT="${1:-build/android/GalaxySiegeReborn-0.10.0-release.apk}"
+IN="${AAB:-build/android/GalaxySiegeReborn-0.10.1-release.aab}"
+OUT="${1:-build/android/GalaxySiegeReborn-0.10.1-release.apk}"
 
 for path in "$JAVA_HOME" "$ANDROID_HOME" "$BUILD_TOOLS" "$KEYSTORE" "$PASSWORD_FILE" "$BUNDLETOOL_JAR" "$IN"; do
   if [ ! -e "$path" ]; then

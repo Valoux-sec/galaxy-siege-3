@@ -16,6 +16,8 @@ var position := Vector2.ZERO
 var velocity := Vector2.ZERO
 ## Texture de l'APK ; -1 pour un effet du pack VFX.
 var texture_id := 88
+var shot_family := 0
+var shot_level := 1
 var frame_count := 8
 var frame := 0.0
 var frame_speed := 0.25

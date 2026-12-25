@@ -1,7 +1,7 @@
 extends Control
 ## Atelier d'inspection des modules : les 20 types du catalogue à tous leurs
 ## niveaux, dessinés exactement comme dans le hangar (case `GA_cell` du hangar
-## + couches `HangarAssets.module_layers`, rotation -90° comprise). Le châssis
+## + couches `HangarAssets.mounted_layers`, rotation -90° comprise). Le châssis
 ## de chaque module suit le niveau global du vaisseau, comme dans le hangar et
 ## la partie (profil sauvegardé, niveau 1 sans profil ; niveau 1 figé en rendu).
 ##

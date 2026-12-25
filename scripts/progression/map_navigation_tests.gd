@@ -821,6 +821,13 @@ func _column_of(overlay: MapOverlay) -> int:
 
 
 func _finish() -> void:
+	if is_instance_valid(Router.current_screen):
+		Router.current_screen.queue_free()
+		Router.current_screen = null
+	await get_tree().process_frame
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	await get_tree().create_timer(0.2).timeout
 	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
 	var output := App.report_path("progress/map-navigation-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())

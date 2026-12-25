@@ -46,18 +46,15 @@ func load_from(path: String) -> bool:
 	## ancien état `dashboard` repart au début du tutoriel du hangar.
 	reset_memory()
 	_loaded = true
-	if path.is_empty() or not FileAccess.file_exists(path):
-		changed.emit()
-		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed: Variant = App.read_preferences(path)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		changed.emit()
 		return false
 	var data := parsed as Dictionary
-	var done := bool(data.get("tutorialDone", false))
-	var skipped := bool(data.get("tutorialSkipped", false))
+	var done := App.saved_flag(data.get("tutorialDone"))
+	var skipped := App.saved_flag(data.get("tutorialSkipped"))
 	var stage := str(data.get("tutorialStage", STAGE_HANGAR))
-	var step := maxi(0, int(data.get("tutorialStep", 0)))
+	var step := maxi(0, int(App.saved_number(data.get("tutorialStep"))))
 	if stage == "dashboard" or (stage != STAGE_HANGAR and stage != STAGE_DONE):
 		stage = STAGE_HANGAR
 		step = 0
@@ -77,7 +74,10 @@ func load_from(path: String) -> bool:
 			if typeof(value) == TYPE_STRING:
 				key = str(value)
 			elif typeof(value) == TYPE_ARRAY and (value as Array).size() >= 2:
-				key = "%d-%d" % [int(value[0]), int(value[1])]
+				var module_type := int(App.saved_number(value[0], -1))
+				var level := int(App.saved_number(value[1], -1))
+				if module_type >= 0 and level > 0:
+					key = "%d-%d" % [module_type, level]
 			if not key.is_empty() and not shop_seen.has(key):
 				shop_seen.append(key)
 	shop_seen.sort()

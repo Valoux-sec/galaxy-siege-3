@@ -11,9 +11,22 @@ paliers, interface EN/FR/RU et sauvegardes versionnées.
 > Voir [`docs/COMMERCIAL_READINESS.md`](docs/COMMERCIAL_READINESS.md),
 > [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`LICENSE`](LICENSE).
 
+## Refonte des interfaces et des modules du 25 décembre 2026
+
+Le projet garde Godot 4.7.2, la campagne et le format du profil. Les écrans
+utilisent les fonds originaux `reborn_orbit.png` et `reborn_dock.png` générés
+avec ImageGen. Les châssis, émetteurs, instruments et tourelles sont assemblés
+à partir des tracés Godot et des pièces HD du projet. Les sources sont dans
+[scripts/hangar/module_art.gd](scripts/hangar/module_art.gd). Le contrôle
+complémentaire couvre les 365 couples type et niveau, y compris les niveaux
+21 à 38 des armes artisanales. Voir [TESTING.md](TESTING.md).
+
+Les résultats et les binaires indiqués ci-dessous décrivent la version
+antérieure à cette refonte. Les anciennes références visuelles sont conservées.
+
 ## État
 
-- Version : `0.10.0` ; moteur Godot `4.7.2.stable` (GL Compatibility).
+- Version : `0.10.1` ; moteur Godot `4.7.2.stable` (GL Compatibility).
 - Plateformes : Windows et Android (presets dans `export_presets.cfg`).
 - Validation : 15 suites headless, **5 099 contrôles, 0 échec** au 23 décembre
   2026 sous Windows (`bash tools/verify_all.sh`) ; audit des 128 niveaux

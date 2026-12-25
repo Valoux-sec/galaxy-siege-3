@@ -102,6 +102,7 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 	target = target_ref
 	homing = true
 	owner_type = owner_module.type_id
+	level = owner_module.level
 	owner_id = owner_module.id
 	speed = 5.0
 	velocity = Vector2(cos(angle), sin(angle)) * speed
@@ -147,8 +148,8 @@ func setup_laser_beam(origin: Vector2, angle: float,
 	beam_tick = 0
 	beam_hit_events.clear()
 	owner_type = owner_module.type_id
-	owner_id = owner_module.id
 	level = owner_module.level
+	owner_id = owner_module.id
 	bullet_type = owner_module.bullet_type
 	target = owner_module.gun.target if owner_module.gun != null else null
 	speed = 0.0
@@ -174,6 +175,7 @@ func setup_rail(origin: Vector2, angle: float, damage_value: int,
 	bullet_frame = clampi(frame_value if frame_value >= 0 else 1, 0, 17)
 	target = target_ref
 	owner_type = owner_module.type_id
+	level = owner_module.level
 	owner_id = owner_module.id
 	speed = RAIL_SPEED
 	velocity = Vector2(cos(angle), sin(angle)) * speed
@@ -207,6 +209,7 @@ func setup_tesla(origin: Vector2, angle: float, damage_value: int,
 	bullet_frame = clampi(frame_value if frame_value >= 0 else 2, 0, 17)
 	target = target_ref
 	owner_type = owner_module.type_id
+	level = owner_module.level
 	owner_id = owner_module.id
 	speed = 0.0
 	velocity = Vector2.ZERO
@@ -306,8 +309,8 @@ func setup_rocket(origin: Vector2, angle: float, damage_value: int,
 	owner_id = owner_module.id
 	redirects = MAX_REDIRECTS
 	speed = 2.5
-	# Rocket.init utilise sin pour X et cos pour Y, contrairement aux balles.
-	velocity = Vector2(sin(angle), cos(angle)) * speed
+	# Même axe que la visée, le sprite et le guidage dès la première image.
+	velocity = Vector2.RIGHT.rotated(angle) * speed
 	rotation = angle
 	# L'échelle du niveau est déjà dans la texture générée (generateRocket) ;
 	# Rocket.init ne change pas scale, seule sa décroissance l'anime.

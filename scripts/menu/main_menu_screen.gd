@@ -13,14 +13,8 @@ const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
 const GLOW := preload("res://scripts/menu/background_glow.gd")
 const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
-## Fond d'accueil fourni : obligatoire, affiché en couverture plein écran.
-## Le décor BG_mainMenu d'origine est toujours masqué derrière lui.
-const BACKDROP_PATH := "res://assets/sprites/fonddujeu.png"
-## Version 3x (4128 x 2304, Lanczos + netteté) utilisée dès que le stage
-## dépasse 1,5x : en 1080p/1440p/4K le fond est réduit au lieu d'être agrandi.
-## Le rendu 820 x 480 garde la source d'origine, pour les références visuelles.
-const BACKDROP_HD_PATH := "res://assets/sprites/hd/fonddujeu_hd.webp"
-const BACKDROP_HD_MIN_SCALE := 1.5
+## Source commune aux trois écrans de démarrage, filtrée à toutes les tailles.
+const BACKDROP_PATH := GEOMETRY.ORBIT_PATH
 ## Les animations 168 (fond), 169 (logo bitmap), 170 (vaisseau d'origine,
 ## déjà dans le fond), 18/171/172 (anciens boutons rouges d'origine) et 173
 ## (bouton « Plus de jeux ») de la scène d'origine sont masquées : voir
@@ -87,51 +81,8 @@ func _build() -> void:
 	# Les rectangles éditables vivent dans les nœuds du layout : le jeu
 	# les lit puis cache le layout, donc un seul overlay dessine.
 	overlay.sync_main_menu_layout(self.get_node_or_null("MainMenuLayout"))
-	_apply_backdrop(_read_backdrop_texture())
+	_apply_backdrop(App.load_mipmapped_texture(BACKDROP_PATH))
 	_add_backdrop_glow()
-
-
-## Repli si l'asset n'est pas importé (exécution depuis les sources) : garder
-## la texture évite de relire le PNG à chaque retour au menu.
-static var _backdrop_fallback: Texture2D = null
-
-
-func _read_backdrop_texture() -> Texture2D:
-	## L'asset importé est la voie normale, servie par le cache de `App` : sans
-	## lui, chaque retour au menu relisait et recréait la texture (15 ms de
-	## décodage mesurés, davantage sur Android). Le décodage direct couvre une
-	## exécution depuis les sources avant la première importation Godot.
-	if ResourceLoader.exists(BACKDROP_PATH):
-		var cached := App.load_texture(BACKDROP_PATH)
-		if cached != null:
-			return cached
-	if _backdrop_fallback != null:
-		return _backdrop_fallback
-	if FileAccess.file_exists(BACKDROP_PATH):
-		var image := Image.load_from_file(BACKDROP_PATH)
-		if image != null and not image.is_empty():
-			_backdrop_fallback = ImageTexture.create_from_image(image)
-			return _backdrop_fallback
-	return null
-
-
-func _update_backdrop_resolution() -> void:
-	## Choisit la source HD quand l'écran affiche le fond au-delà de 1,5x, avec
-	## les mipmaps pour éviter le scintillement en réduction. En 820 x 480
-	## (référence visuelle), la source d'origine reste utilisée à l'identique.
-	if _backdrop == null or _stage == null:
-		return
-	var source := App.backdrop_source(BACKDROP_PATH, BACKDROP_HD_PATH,
-		_stage.scale.x, BACKDROP_HD_MIN_SCALE)
-	var texture: Texture2D = source.get("texture") as Texture2D
-	var use_hd := bool(source.get("hd", false))
-	if texture == null:
-		use_hd = false
-		texture = _read_backdrop_texture()
-	if _backdrop.texture != texture:
-		_backdrop.texture = texture
-	_backdrop.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if use_hd else CanvasItem.TEXTURE_FILTER_LINEAR)
 
 
 func _add_backdrop_glow() -> void:
@@ -168,6 +119,7 @@ func _apply_backdrop(texture: Texture2D) -> void:
 		## l'image sur les bandes latérales.
 		move_child(_backdrop, _stage.get_index())
 	_backdrop.texture = texture
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	## Anchors pleine fenêtre : le TextureRect prend la taille du menu et suit
 	## ses redimensionnements. Ne pas forcer `size` ici, sinon Godot écrase
 	## la taille après `_ready` et signale des ancres opposées inégales.
@@ -215,11 +167,10 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	## Largeur logique étendue sans étirement (mobile 20:9) : le fond reste
-	## plein écran, les icônes et boutons s'ancrent au bord droit.
+	## plein écran, les commandes restent sous le titre.
 	var logical := _layout_extended_stage(_stage, overlay, _frame)
 	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
 	_layout_base_view(_base_view, logical, extra)
-	_update_backdrop_resolution()
 
 
 func _on_continue_requested() -> void:

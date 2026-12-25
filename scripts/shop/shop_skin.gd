@@ -61,8 +61,11 @@ static func draw_header(canvas, crystals: int,
 	## cadré (`draw_inventory`) : `draw_title` est alors faux.
 	if draw_title:
 		text(canvas, Vector2(12, 22), _t("UI_SHOP_TITLE"), 10, GEOMETRY.COLOR_TITLE, 120)
-	## Le fond du compteur est dessiné par la scène de base (panneau en haut à
-	## droite, après l'icône cristal) : le solde s'aligne à droite dedans.
+	var card := Rect2(Vector2(684, 7) + offset, Vector2(126, 32))
+	canvas.draw_rect(card, GEOMETRY.COLOR_CARD)
+	canvas.draw_rect(card, GEOMETRY.COLOR_BORDER, false, 1.0)
+	canvas.draw_rect(Rect2(card.position, Vector2(2, 32)), GEOMETRY.COLOR_ACCENT)
+	draw_gem(canvas, card.position + Vector2(16, 16), 5.0, GEOMETRY.COLOR_ACCENT)
 	text(canvas, GEOMETRY.CRYSTAL_COUNTER_TEXT_POSITION + offset, str(crystals), 13,
 		Color(1.0, 0.9, 0.62, 0.95), GEOMETRY.CRYSTAL_COUNTER_TEXT_WIDTH,
 		HORIZONTAL_ALIGNMENT_RIGHT)
@@ -211,13 +214,19 @@ static func paint_card(canvas, item: Dictionary, rect: Rect2,
 	canvas.draw_line(rect.position + Vector2(1, 1),
 		rect.position + Vector2(rect.size.x - 1, 1), Color(1, 1, 1, 0.05 * alpha), 1.0)
 
+	var index := int(item.get("index", -1))
 	var art: ShipModule = item.get("art") as ShipModule
 	if art_painter.is_valid():
 		# Aperçu contenu dans la vignette (sous la pastille de niveau, au-dessus
 		# du nom) : les canons et têtes de laser ne dépassent plus de la carte.
-		art_painter.call(canvas, art,
-			rect.position + Vector2(rect.size.x / 2.0, GEOMETRY.CARD_ART_CENTER_Y),
-			GEOMETRY.CARD_ART_SCALE, alpha)
+		var at := rect.position + Vector2(rect.size.x / 2.0, GEOMETRY.CARD_ART_CENTER_Y)
+		var pulse := 0.0
+		if art != null and index == success_index and success_timer > 0.0:
+			var progress := clampf(1.0 - success_timer / 0.7, 0.0, 1.0)
+			pulse = sin(PI * progress)
+			var hue := HangarAssets.EQUIPMENT.color(art.type_id,art.level)
+			canvas.draw_circle(at, 15.0+9.0*pulse, Color(hue,0.22*pulse))
+		art_painter.call(canvas, art, at, GEOMETRY.CARD_ART_SCALE*(1.0+0.12*pulse), alpha)
 	if premium:
 		canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)),
 			Color(0.85, 0.7, 0.35, 0.8 * alpha), true)
@@ -299,7 +308,6 @@ static func paint_card(canvas, item: Dictionary, rect: Rect2,
 		border = Color(0.3, 0.62, 0.68, 0.95 * alpha)
 	canvas.draw_rect(rect, border, false, 1.5 if selected else 1.0)
 
-	var index := int(item.get("index", -1))
 	if index == success_index and success_timer > 0.0:
 		canvas.draw_rect(rect, Color(0.45, 1.0, 0.7, success_timer * 0.5), true)
 
@@ -378,7 +386,7 @@ static func draw_inventory_panel(canvas, rect: Rect2) -> void:
 	var accent := GEOMETRY.COLOR_ACCENT
 	canvas.draw_rect(Rect2(rect.position + Vector2(0, 3), rect.size),
 		Color(0, 0, 0, 0.45), true)
-	canvas.draw_rect(rect, Color(0.025, 0.055, 0.08, 0.94), true)
+	canvas.draw_rect(rect, GEOMETRY.COLOR_CARD, true)
 	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)),
 		Color(accent.r, accent.g, accent.b, 0.7), true)
 	canvas.draw_rect(Rect2(rect.position, Vector2(3, rect.size.y)),
@@ -724,6 +732,11 @@ static func draw_trash(canvas, trash_rect: Rect2, dragging: bool,
 	var focused := not preview.is_empty()
 	var valid := bool(preview.get("ok", false))
 	var edge := GEOMETRY.COLOR_ACCENT if valid else GEOMETRY.COLOR_DANGER
+	var frame := trash_rect.grow_individual(14, 6, 14, 6)
+	var tone := edge if focused or dragging else GEOMETRY.COLOR_GOLD
+	canvas.draw_rect(frame, GEOMETRY.COLOR_CARD)
+	canvas.draw_rect(frame, Color(tone, 0.54), false, 1.0)
+	canvas.draw_rect(Rect2(frame.position, Vector2(3, frame.size.y)), tone)
 	if dragging:
 		canvas.draw_rect(trash_rect, Color(0.3, 0.95, 0.6, 0.12) if valid
 			else Color(1.0, 0.4, 0.3, 0.1), true)
@@ -799,16 +812,5 @@ static func draw_module_art_on(canvas, module: ShipModule,
 		center: Vector2, art_scale: float, alpha: float, state) -> void:
 	if module == null:
 		return
-	var layers: Array = []
-	for value in HangarAssets.module_layers(module,
-			state.ship_level if state != null else module.level):
-		if typeof(value) != TYPE_DICTIONARY:
-			continue
-		var layer: Dictionary = value
-		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
-		# La barre de vie du hangar n'est pas une partie de l'icône boutique.
-		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
-			continue
-		layers.append(layer)
-	HangarAssets.draw_layers(canvas, center, layers, art_scale, alpha)
+	var layers := HangarAssets.mounted_layers(module, state.ship_level if state != null else 1)
+	HangarAssets.draw_thumbnail(canvas, center, layers, art_scale, 54.0 * art_scale, alpha)

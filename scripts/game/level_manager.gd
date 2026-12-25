@@ -277,7 +277,11 @@ func _terrain_from_summary(summary: Dictionary) -> TerrainGenerator:
 
 func ship_start(ship_height: float) -> Vector2:
 	var start := current.get("shipStart", [0.0, 0.0]) as Array
-	return Vector2(float(start[0]), float(start[1]) - ship_height)
+	# Le bas de la carte dépasse la limite de caméra de 12 px. Conserver
+	# aussi la place de la flamme, sans déplacer les départs déjà en retrait.
+	var bounds: Dictionary = current.get("bounds", {})
+	var bottom := float(bounds.get("down", INF)) - 24.0
+	return Vector2(float(start[0]), minf(float(start[1]), bottom) - ship_height)
 
 
 func lair_position() -> Vector2:

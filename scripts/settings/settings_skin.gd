@@ -15,6 +15,15 @@ static func draw(overlay, hover_key: String, pressed_key: String,
 		layout: Dictionary = {}, status_message: String = "",
 		status_ok: bool = true, confirm_import: bool = false) -> void:
 	## Point d'entrée unique appelé par `SettingsOverlay._draw()`.
+	var stage: Rect2 = layout.get("confirm_scrim", GEOMETRY.CONFIRM_SCRIM)
+	overlay.draw_rect(stage, Color("040d2090"))
+	var panel := Rect2(stage.get_center() - Vector2(304, 185), Vector2(608, 332))
+	overlay.draw_rect(panel, Color("071629e6"))
+	overlay.draw_rect(panel, Color("345976"), false, 1.0)
+	overlay.draw_rect(Rect2(panel.position, Vector2(panel.size.x, 2)), Color("66e5ff"))
+	var rule := Rect2(panel.position + Vector2(32, 75), Vector2(544, 1))
+	overlay.draw_rect(rule, Color("284663"))
+	overlay.draw_rect(Rect2(rule.position + Vector2(252, -1), Vector2(40, 3)), Color("ffb950"))
 	_draw_title(overlay, layout)
 	_draw_button(overlay, "music",
 		layout.get("music_rect", GEOMETRY.music_rect()),
@@ -102,9 +111,9 @@ static func _draw_lang_button(overlay, hover_key: String,
 	if hovered:
 		_pulse(overlay, layout.get("lang_pulse_center", rect.get_center()),
 			scale_value, pulse_time)
-	overlay.draw_rect(rect, Color(0.16, 0.05, 0.05, 0.92), true)
+	overlay.draw_rect(rect, Color("12334c") if not pressed else Color("245270"), true)
 	overlay.draw_rect(rect,
-		Color(0.9, 0.35, 0.3, 0.95) if hovered else Color(0.55, 0.16, 0.16, 0.9),
+		Color("b0f5ff") if hovered else Color("66e5ff"),
 		false, 1.5)
 	var font := HangarAssets.font()
 	var size := 16
@@ -112,7 +121,7 @@ static func _draw_lang_button(overlay, hover_key: String,
 		+ (font.get_ascent(size) - font.get_descent(size)) * 0.5
 	overlay.draw_string(font, Vector2(rect.position.x, baseline), language_label,
 		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size,
-		Color(0.95, 0.9, 0.86, 1.0 if hovered else 0.92))
+		Color("ecfcff"))
 
 
 static func _draw_text_button(overlay, key: String, rect: Rect2,

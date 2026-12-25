@@ -155,3 +155,10 @@ galaxy-siege-3.apk
 tools/ffdec/
 tools/jadx/
 tools/apktool.jar
+
+# Copies locales et archives de travail (doublons volumineux hors livraison)
+third_party/
+archive/
+
+# Caches Python générés par les outils
+tools/__pycache__/

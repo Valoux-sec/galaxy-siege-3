@@ -27,12 +27,7 @@ const GLOW_SPECS := [
 	{"center": Vector2(0.27, 0.62), "radius": 0.55, "color": Color(0.78, 0.52, 0.95), "alpha": 0.08, "speed": 0.36},
 	{"center": Vector2(0.78, 0.34), "radius": 0.42, "color": Color(0.95, 0.60, 0.72), "alpha": 0.06, "speed": 0.27},
 ]
-const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
-## Version 3x (4032 x 2268, Lanczos + netteté) utilisée dès que le stage
-## dépasse 1,5x : en 1080p/1440p/4K le décor est réduit au lieu d'être agrandi.
-## Le rendu 820 x 480 garde la source d'origine, pour les références visuelles.
-const HANGAR_BACKGROUND_HD_PATH := "res://assets/sprites/hd/backgroundhangar_hd.webp"
-const HANGAR_BACKGROUND_HD_MIN_SCALE := 1.5
+const HANGAR_BACKGROUND_PATH := "res://assets/sprites/reborn_dock.png"
 ## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
 ## du décor. `highlight` : Hangar.as masque cette copie statique (UI_module_hl,
 ## 56 x 56, alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser
@@ -236,18 +231,12 @@ func _layout_stage() -> void:
 
 
 func _update_background_resolution() -> void:
-	## Source HD au-delà de 1,5x, avec mipmaps pour la réduction ; la référence
-	## visuelle 820 x 480 garde la texture d'origine à l'identique.
+	## Fond natif commun à toutes les résolutions, filtré avec mipmaps.
 	if _background == null or _stage == null:
 		return
-	var source := App.backdrop_source(HANGAR_BACKGROUND_PATH,
-		HANGAR_BACKGROUND_HD_PATH, _stage.scale.x, HANGAR_BACKGROUND_HD_MIN_SCALE)
-	var texture: Texture2D = source.get("texture") as Texture2D
-	var use_hd := bool(source.get("hd", false))
-	if texture != null and _background.texture != texture:
-		_background.texture = texture
-	_background.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if use_hd else CanvasItem.TEXTURE_FILTER_LINEAR)
+	if _background.texture == null:
+		_background.texture = App.load_mipmapped_texture(HANGAR_BACKGROUND_PATH)
+	_background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _read_safe_area() -> Rect2i:

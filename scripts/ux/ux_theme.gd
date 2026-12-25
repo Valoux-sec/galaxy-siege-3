@@ -5,8 +5,8 @@ extends RefCounted
 const HANGAR_ASSETS := preload("res://scripts/hangar/hangar_assets.gd")
 
 const TEXT := Color("#d8f3ff")
-const CYAN := Color("#00ffe1")
-const AMBER := Color("#ffcc00")
+const CYAN := Color("#67e6ff")
+const AMBER := Color("#ffb24c")
 const DARK_TEXT := Color("#061018")
 
 static var _theme: Theme = null
@@ -36,8 +36,8 @@ static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = HANGAR_ASSETS.font()
 	theme.default_font_size = 10
-	theme.set_stylebox("normal", "Button", _box(Color("#0c1626"), Color("#24445c")))
-	theme.set_stylebox("hover", "Button", _box(Color("#12263c"), CYAN))
+	theme.set_stylebox("normal", "Button", _box(Color("#10263f"), Color("#3c6280")))
+	theme.set_stylebox("hover", "Button", _box(Color("#1c415e"), CYAN))
 	theme.set_stylebox("pressed", "Button", _box(Color("#0a1a2a"), AMBER))
 	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), CYAN, 8, 2, 10.0, 2.5))
 	theme.set_stylebox("disabled", "Button", _box(Color("#080d16"), Color("#162230")))
@@ -58,8 +58,8 @@ static func apply_primary(button: Button) -> void:
 		return
 	button.theme = build()
 	button.add_theme_stylebox_override("normal", _box(AMBER, Color("#ffe680"), 8, 1, 12.0))
-	button.add_theme_stylebox_override("hover", _box(Color("#ffe066"), Color("#ffffff"), 8, 1, 12.0))
-	button.add_theme_stylebox_override("pressed", _box(Color("#e0b400"), Color("#ffffff"), 8, 1, 12.0))
+	button.add_theme_stylebox_override("hover", _box(Color("#ffcf71"), Color("#ffffff"), 8, 1, 12.0))
+	button.add_theme_stylebox_override("pressed", _box(Color("#ed9b37"), Color("#ffffff"), 8, 1, 12.0))
 	## Anneau de focus dessiné à l'extérieur du bloc ambre : le cyan reste
 	## lisible sur le fond sombre au lieu de se perdre sur le jaune.
 	button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), CYAN, 8, 2, 12.0, 2.5))

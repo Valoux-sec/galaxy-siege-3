@@ -487,10 +487,7 @@ func _release_controller(controller: GameController) -> void:
 	# GameScreen pour ne pas conserver les modules/tourelles jusqu'à la sortie.
 	# Aucun écran ne monte le Effects de ces contrôleurs : le libérer ici, sinon
 	# chaque niveau laisse un CanvasItem et un ObjectDB jusqu'à la fin du process.
-	var detached_effects := controller.effects
 	controller.cleanup()
-	if detached_effects != null and not detached_effects.is_inside_tree():
-		detached_effects.free()
 
 
 func _path_open(terrain: TerrainGenerator, start: Vector2i, goal: Vector2i) -> bool:

@@ -69,10 +69,7 @@ var _base_card_size := GEOMETRY.card_size()
 ## Taille courante d'une carte : 62 × 97 en 820/compact, 74 × 97 en large.
 var card_size := GEOMETRY.card_size()
 var stage_size := Vector2(App.STAGE_SIZE)
-## Vrai sur mobile, dans les tests de zone sûre et en capture mobile : le HUD
-## d'inventaire cadré remplace le panneau du décor dès 820 px logiques (mode
-## compact) et s'agrandit au-delà de 968 px (mode large). Faux en 820
-## bureau/éditeur pour préserver la référence visuelle.
+## Les écrans jouables emploient le panneau cadré dans les deux formats.
 var framed_inventory := false
 ## Décalage de la vue boutique et de la rangée panneau d'information + VENDRE
 ## (centrées entre l'inventaire et la croix).
@@ -563,6 +560,9 @@ func _pointer_position() -> Vector2:
 
 func _draw() -> void:
 	var canvas = _canvas_or_self()
+	# Les cartes sont dans un calque enfant découpé à cette même fenêtre.
+	canvas.draw_rect(Rect2(Vector2.ZERO, stage_size), Color("040d2066"))
+	canvas.draw_rect(SHOP_VIEW_RECT.grow(5.0), Color("061225c0"))
 	_draw_header(canvas)
 	_draw_inventory(canvas)
 	_draw_scroll_controls(canvas)

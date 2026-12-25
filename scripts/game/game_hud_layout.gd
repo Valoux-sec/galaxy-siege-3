@@ -74,10 +74,7 @@ func _ensure_preview() -> void:
 
 func _remove_preview() -> void:
 	if _demo_controller != null:
-		var effects := _demo_controller.effects
 		_demo_controller.cleanup()
-		if effects != null and not effects.is_inside_tree():
-			effects.free()
 		_demo_controller = null
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()

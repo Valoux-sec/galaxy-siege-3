@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-23",
-  "sourceFingerprint": "77e76e1b3d519e7d",
+  "generated": "2026-12-25",
+  "sourceFingerprint": "7d2327939214858d",
   "assets": {
-    "fileCount": 1193,
-    "totalBytes": 194425878,
+    "fileCount": 1416,
+    "totalBytes": 257201473,
     "byExtension": {
       ".png": {
-        "count": 1118,
-        "bytes": 176984801
+        "count": 1340,
+        "bytes": 239751941
       },
       ".mp3": {
         "count": 65,
@@ -18,8 +18,8 @@
         "bytes": 3636912
       },
       ".json": {
-        "count": 4,
-        "bytes": 176477
+        "count": 5,
+        "bytes": 184904
       },
       ".ico": {
         "count": 1,
@@ -35,11 +35,11 @@
       },
       ".md": {
         "count": 1,
-        "bytes": 1190
+        "bytes": 1218
       }
     },
-    "pngPixels": 300553600,
-    "decodedRgbaBytes": 1202214400,
+    "pngPixels": 450974144,
+    "decodedRgbaBytes": 1803896576,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -358,8 +358,8 @@
     }
   ],
   "dynamicReferencesResolved": {
-    "count": 87,
-    "bytes": 78012020,
+    "count": 161,
+    "bytes": 112295119,
     "items": [
       {
         "path": "assets/sprites/fuellevel1.png",
@@ -469,200 +469,207 @@
     ]
   },
   "unreferencedCandidates": {
-    "count": 60,
-    "bytes": 1704899,
+    "count": 124,
+    "bytes": 22614077,
     "items": [
       {
-        "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
-        "bytes": 87712,
+        "path": "assets/sprites/magnet15.png",
+        "bytes": 969174,
         "ext": ".png",
-        "width": 512,
-        "height": 261
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier3/turret_base.png",
-        "bytes": 85758,
+        "path": "assets/sprites/magnet14.png",
+        "bytes": 926807,
         "ext": ".png",
-        "width": 512,
-        "height": 249
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/scatter/tier3/turret_base.png",
-        "bytes": 85311,
+        "path": "assets/sprites/magnet20.png",
+        "bytes": 922482,
         "ext": ".png",
-        "width": 512,
-        "height": 294
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/tesla/effects/turret_charge.png",
-        "bytes": 82395,
+        "path": "assets/sprites/magnet19.png",
+        "bytes": 919601,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/scatter/effects/turret_charge.png",
-        "bytes": 81330,
+        "path": "assets/sprites/magnet13.png",
+        "bytes": 912520,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/railgun/effects/turret_charge.png",
-        "bytes": 75468,
+        "path": "assets/sprites/magnet18.png",
+        "bytes": 897457,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/tesla/tier2/turret_base.png",
-        "bytes": 67855,
+        "path": "assets/sprites/magnet17.png",
+        "bytes": 850378,
         "ext": ".png",
-        "width": 512,
-        "height": 232
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier2/turret_base.png",
-        "bytes": 67832,
+        "path": "assets/sprites/magnet12.png",
+        "bytes": 844053,
         "ext": ".png",
-        "width": 512,
-        "height": 293
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/scatter/tier2/turret_base.png",
-        "bytes": 67832,
+        "path": "assets/sprites/magnet11.png",
+        "bytes": 828524,
         "ext": ".png",
-        "width": 512,
-        "height": 305
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/tesla/tier1/turret_base.png",
-        "bytes": 67465,
+        "path": "assets/sprites/magnet16.png",
+        "bytes": 820731,
         "ext": ".png",
-        "width": 512,
-        "height": 211
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/hd/manifest-sprites.json",
-        "bytes": 66355,
-        "ext": ".json"
+        "path": "assets/sprites/equipment/unit_50.png",
+        "bytes": 719644,
+        "ext": ".png",
+        "width": 780,
+        "height": 3744
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier1/turret_base.png",
-        "bytes": 66324,
+        "path": "assets/sprites/equipment/unit_62.png",
+        "bytes": 556781,
         "ext": ".png",
-        "width": 512,
-        "height": 215
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/scatter/tier1/turret_base.png",
-        "bytes": 66318,
+        "path": "assets/sprites/module_button_call.png",
+        "bytes": 496245,
         "ext": ".png",
-        "width": 512,
-        "height": 283
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/effects/turret_explosion.png",
-        "bytes": 56547,
+        "path": "assets/sprites/equipment/unit_36.png",
+        "bytes": 475916,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/tesla/tier3/turret_cannon.png",
-        "bytes": 50048,
+        "path": "assets/sprites/equipment/unit_40.png",
+        "bytes": 465333,
         "ext": ".png",
-        "width": 512,
-        "height": 261
+        "width": 780,
+        "height": 1248
       },
       {
-        "path": "assets/sprites/turrets/tesla/tier1/turret_cannon.png",
-        "bytes": 48692,
+        "path": "assets/sprites/equipment/unit_35.png",
+        "bytes": 465102,
         "ext": ".png",
-        "width": 512,
-        "height": 211
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/tesla/effects/turret_muzzle_flash.png",
-        "bytes": 44505,
+        "path": "assets/sprites/equipment/unit_61.png",
+        "bytes": 442123,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/tesla/tier2/turret_cannon.png",
-        "bytes": 42300,
+        "path": "assets/sprites/equipment/unit_20.png",
+        "bytes": 435831,
         "ext": ".png",
-        "width": 512,
-        "height": 232
+        "width": 780,
+        "height": 1248
       },
       {
-        "path": "assets/sprites/turrets/scatter/effects/turret_muzzle_flash.png",
-        "bytes": 41408,
+        "path": "assets/sprites/equipment/unit_15.png",
+        "bytes": 423756,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/railgun/effects/turret_muzzle_flash.png",
-        "bytes": 40769,
+        "path": "assets/sprites/equipment/unit_30.png",
+        "bytes": 418890,
         "ext": ".png",
-        "width": 256,
-        "height": 256
+        "width": 780,
+        "height": 1872
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier2/turret_cannon.png",
-        "bytes": 36559,
+        "path": "assets/sprites/module_button_nuke.png",
+        "bytes": 418800,
         "ext": ".png",
-        "width": 512,
-        "height": 293
+        "width": 1024,
+        "height": 1024
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier3/turret_cannon.png",
-        "bytes": 30787,
+        "path": "assets/sprites/equipment/unit_03.png",
+        "bytes": 365080,
         "ext": ".png",
-        "width": 512,
-        "height": 249
+        "width": 780,
+        "height": 624
       },
       {
-        "path": "assets/sprites/turrets/tesla/effects/turret_projectile.png",
-        "bytes": 29664,
+        "path": "assets/sprites/equipment/unit_01.png",
+        "bytes": 360129,
         "ext": ".png",
-        "width": 320,
-        "height": 160
+        "width": 780,
+        "height": 624
       },
       {
-        "path": "assets/sprites/turrets/railgun/tier1/turret_cannon.png",
-        "bytes": 28832,
+        "path": "assets/sprites/equipment/unit_02.png",
+        "bytes": 359392,
         "ext": ".png",
-        "width": 512,
-        "height": 215
+        "width": 780,
+        "height": 624
       },
       {
-        "path": "assets/sprites/turrets/scatter/effects/turret_projectile.png",
-        "bytes": 23459,
+        "path": "assets/sprites/equipment/unit_00.png",
+        "bytes": 353491,
         "ext": ".png",
-        "width": 320,
-        "height": 160
+        "width": 780,
+        "height": 624
       }
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 146844069,
-    "tools": 306933292,
-    "build": 3377298039,
-    "android": 1759635364,
+    "docs": 148702332,
+    "tools": 307387399,
+    "build": 18375290950,
+    "android": 1801705586,
     "apk-work": 163243675,
     "apk2-work": 201714451
   },
   "exportPresetExcludes": [
     "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css",
-    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*"
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*",
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png"
   ],
   "binaries": [
     {
       "path": "build/android/GalaxySiege3-0.10.0-release.apk",
       "bytes": 304237280
+    },
+    {
+      "path": "build/android/GalaxySiegeReborn-0.10.1-release.apk",
+      "bytes": 300696905
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.apk",
@@ -678,7 +685,11 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 159132753
+      "bytes": 160714551
+    },
+    {
+      "path": "build/android/GalaxySiegeReborn-0.10.1-release.aab",
+      "bytes": 151242714
     },
     {
       "path": "build/windows/GalaxySiege3.exe",
@@ -752,17 +763,17 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 159132753,
+      "bytes": 160714551,
       "abiCompressedBytes": {
         "arm64-v8a": 24478799,
         "armeabi-v7a": 25912730
       },
       "groupsCompressedBytes": {
-        "assets": 104943247,
+        "assets": 106758772,
         "dex": 1785578,
         "media": 724692,
         "native": 50391529,
-        "other": 423525
+        "other": 353308
       }
     },
     {
@@ -778,6 +789,38 @@
         "media": 395434,
         "native": 148390652,
         "other": 61138
+      }
+    },
+    {
+      "path": "build/android/GalaxySiegeReborn-0.10.1-release.aab",
+      "bytes": 151242714,
+      "abiCompressedBytes": {
+        "arm64-v8a": 24478799,
+        "armeabi-v7a": 25912730,
+        "x86_64": 25835633
+      },
+      "groupsCompressedBytes": {
+        "assets": 71442215,
+        "dex": 1785577,
+        "media": 724692,
+        "native": 76227162,
+        "other": 356116
+      }
+    },
+    {
+      "path": "build/android/GalaxySiegeReborn-0.10.1-release.apk",
+      "bytes": 300696905,
+      "abiCompressedBytes": {
+        "arm64-v8a": 72489280,
+        "armeabi-v7a": 75901372,
+        "x86_64": 75398760
+      },
+      "groupsCompressedBytes": {
+        "assets": 73700821,
+        "dex": 1785577,
+        "media": 731262,
+        "native": 223789412,
+        "other": 61179
       }
     }
   ]

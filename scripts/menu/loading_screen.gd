@@ -54,6 +54,15 @@ func _build() -> void:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
+	var orbit := TextureRect.new()
+	orbit.texture = App.load_mipmapped_texture(MAIN_MENU_GEOMETRY.ORBIT_PATH)
+	orbit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	orbit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	orbit.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	orbit.modulate = Color(0.28, 0.36, 0.48)
+	orbit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	orbit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(orbit)
 
 	_title = Label.new()
 	_title.name = "LoadingTitle"

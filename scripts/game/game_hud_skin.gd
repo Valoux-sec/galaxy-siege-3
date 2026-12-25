@@ -175,6 +175,9 @@ static func _draw_hud(overlay, right, center, controller: GameController,
 	## `right` : bord droit (cristaux, carburant, retour) ; `center` : bandeau
 	## et pointeur centrés ; `overlay` : repère du joystick, ancré à gauche.
 	_draw_crystals(right, controller)
+	if not controller.farm_mode and (controller.level_environment == null \
+			or not controller.level_environment.hud_visible()):
+		_draw_sector(overlay, controller)
 	if shows_fuel_gauge(controller):
 		_draw_fuel(right, controller, flash)
 	_draw_pause_button(right, mouse_position - Vector2(extra, 0.0), false)
@@ -182,6 +185,22 @@ static func _draw_hud(overlay, right, center, controller: GameController,
 	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
 	if not controller.farm_mode:
 		_draw_objective_pointer(center, controller)
+
+
+static func _draw_sector(canvas, controller: GameController) -> void:
+	var panel := Rect2(8, 6, 136, 27)
+	canvas.draw_rect(panel, GEOMETRY.CRYSTAL_PANEL_FILL)
+	canvas.draw_rect(panel, GEOMETRY.CRYSTAL_PANEL_BORDER, false, 1)
+	canvas.draw_rect(Rect2(panel.position, Vector2(2, panel.size.y)), Color("66deff"))
+	var pos := panel.position + Vector2(16, 13)
+	for i in range(2):
+		var arrow := pos + Vector2(5 * i, 0)
+		canvas.draw_line(arrow - Vector2(4, 5), arrow, Color("65eaff"), 1.8, true)
+		canvas.draw_line(arrow + Vector2(-4, 5), arrow, Color("65eaff"), 1.8, true)
+	var label := "%s  %02d" % [_t("LEVEL"), controller.state.level_x + 1]
+	var font := HangarAssets.font()
+	canvas.draw_string(font, panel.position + Vector2(31, 18), label,
+		HORIZONTAL_ALIGNMENT_LEFT, 98, fit_font_size(font, label, 98, 11, 8), Color("e9faff"))
 
 
 static func _environment_color(kind_name: String) -> Color:
@@ -342,11 +361,13 @@ static func draw_crystal_counter(overlay, value: String) -> void:
 	overlay.draw_rect(Rect2(rect.position.x + 28.0, rect.position.y + 3.0, 1.0,
 		rect.size.y - 6.0), GEOMETRY.CRYSTAL_PANEL_DIVIDER, true)
 	_draw_crystal_icon(overlay, GEOMETRY.CRYSTAL_ICON_POSITION)
-	draw_corner_accents(overlay, rect, 3.0, GEOMETRY.CRYSTAL_PANEL_ACCENT)
+	overlay.draw_rect(Rect2(rect.position, Vector2(2, rect.size.y)), GEOMETRY.CRYSTAL_PANEL_ACCENT)
+	overlay.draw_rect(Rect2(rect.position + Vector2(2, 1), Vector2(25, 24)), Color(0.3, 0.8, 1, 0.09))
 	overlay.draw_rect(rect, GEOMETRY.CRYSTAL_PANEL_BORDER, false, 1.0)
 	overlay.draw_string(HangarAssets.font(), GEOMETRY.CRYSTAL_TEXT_POSITION, value,
 		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.CRYSTAL_TEXT_WIDTH,
-		GEOMETRY.CRYSTAL_TEXT_SIZE, GEOMETRY.CRYSTAL_TEXT_COLOR)
+		fit_font_size(HangarAssets.font(), value, GEOMETRY.CRYSTAL_TEXT_WIDTH,
+			GEOMETRY.CRYSTAL_TEXT_SIZE, 8), GEOMETRY.CRYSTAL_TEXT_COLOR)
 
 
 static func _draw_crystals(overlay, controller: GameController) -> void:
@@ -368,9 +389,16 @@ static func _draw_wave_banner(overlay, controller: GameController) -> void:
 	var wave_position := GEOMETRY.WAVE_POSITION
 	if not controller.farm_mode:
 		wave_position.y = GEOMETRY.WAVE_CAMPAIGN_Y
-	overlay.draw_string(font, wave_position,
-		label, HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.WAVE_WIDTH, font_size, GEOMETRY.WAVE_COLOR)
+	if label.is_empty():
+		return
+	var width := minf(GEOMETRY.WAVE_WIDTH, font.get_string_size(label, 0, -1, font_size).x) + 32
+	var rect := Rect2(410 - width * 0.5, wave_position.y - 17, width, 23)
+	overlay.draw_rect(rect, Color(0.03, 0.06, 0.12, alpha * 0.9))
+	for edge in [rect.position.x, rect.end.x - 2]:
+		overlay.draw_rect(Rect2(edge, rect.position.y, 2, rect.size.y),
+			Color(1.0, 0.65, 0.25, alpha))
+	overlay.draw_string(font, wave_position, label, HORIZONTAL_ALIGNMENT_CENTER,
+		GEOMETRY.WAVE_WIDTH, font_size, Color(GEOMETRY.WAVE_COLOR, alpha))
 
 
 ## Couleur du carburant : ambre normal, rouge pulsé sous le seuil d'alerte.
@@ -395,67 +423,37 @@ static func _draw_fuel_pump_icon(overlay, at: Vector2, color: Color) -> void:
 
 
 static func draw_fuel_gauge(overlay, ratio: float, flash: float) -> void:
-	## Jauge de carburant à coins vifs : cadre rectangulaire, bandeau avec pompe
-	## et repère F, fenêtre graduée avec repère E et remplissage montant inchangé.
-	## Sous le seuil d'alerte, le remplissage et les accents passent au rouge pulsé.
 	ratio = clampf(ratio, 0.0, 1.0)
-	var rect := GEOMETRY.fuel_reserve_visible_rect()
+	var rect := GEOMETRY.fuel_reserve_rect()
 	var window := GEOMETRY.fuel_reserve_window()
 	var inner := GEOMETRY.fuel_reserve_inner_window()
 	var low := ratio < GEOMETRY.FUEL_RESERVE_LOW_RATIO
-	var accent := fuel_reserve_fill_color(ratio, flash) if low \
-		else GEOMETRY.FUEL_RESERVE_FRAME_ACCENT
+	var ink := fuel_reserve_fill_color(ratio, flash)
+	var accent := Color("ff775c") if low else GEOMETRY.FUEL_RESERVE_FRAME_ACCENT
 	var border := GEOMETRY.FUEL_RESERVE_FRAME_LOW_BORDER if low \
 		else GEOMETRY.FUEL_RESERVE_FRAME_BORDER
-	overlay.draw_rect(rect, GEOMETRY.FUEL_RESERVE_FRAME_FILL, true)
-	var header := Rect2(rect.position + Vector2(6.0, 6.0),
-		Vector2(rect.size.x - 12.0, 22.0))
-	overlay.draw_rect(header, GEOMETRY.FUEL_RESERVE_FRAME_RAISED, true)
-	overlay.draw_rect(header, Color(border.r, border.g, border.b, 0.55), false, 1.0)
-	_draw_fuel_pump_icon(overlay, header.position + Vector2(22.0, 11.0), accent)
-	overlay.draw_string(HangarAssets.font(),
-		header.position + Vector2(34.0, 15.5), "F", HORIZONTAL_ALIGNMENT_LEFT,
-		GEOMETRY.FUEL_RESERVE_LETTER_WIDTH, GEOMETRY.FUEL_RESERVE_LETTER_SIZE,
-		Color(accent.r, accent.g, accent.b, 0.95))
-	var bars_x := header.end.x - 31.0
-	for index in range(3):
-		overlay.draw_rect(Rect2(bars_x + float(index) * 9.0,
-			header.position.y + 8.0, 5.0, 6.0),
-			Color(accent.r, accent.g, accent.b, 0.9), true)
-	overlay.draw_rect(Rect2(rect.position.x + 18.0, rect.end.y - 10.0,
-		rect.size.x - 36.0, 3.0), accent, true)
-	# Fenêtre : fond sombre, remplissage montant, séparateurs de quart.
-	overlay.draw_rect(window, GEOMETRY.FUEL_RESERVE_BACK_COLOR, true)
+	overlay.draw_rect(rect, GEOMETRY.FUEL_RESERVE_FRAME_FILL)
+	overlay.draw_rect(rect, border, false, 1.0)
+	overlay.draw_rect(Rect2(rect.position, Vector2(2, rect.size.y)), ink)
+	_draw_fuel_pump_icon(overlay, rect.position + Vector2(16, 18), accent)
+	overlay.draw_rect(window, Color("2c3949"))
+	overlay.draw_rect(inner, GEOMETRY.FUEL_RESERVE_BACK_COLOR)
 	if ratio > 0.0:
 		var fill := GEOMETRY.fuel_reserve_fill_rect(ratio)
-		overlay.draw_rect(fill, fuel_reserve_fill_color(ratio, flash), true)
-		var surface := GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR if not low \
-			else Color(1.0, 0.82, 0.66, 0.78)
-		overlay.draw_rect(Rect2(fill.position.x, fill.position.y, fill.size.x,
-			GEOMETRY.FUEL_RESERVE_SURFACE_HEIGHT), surface, true)
-	for index in range(1, 4):
-		var line_y := inner.position.y + inner.size.y * float(index) / 4.0
-		overlay.draw_rect(Rect2(inner.position.x, line_y - 0.5, inner.size.x, 1.0),
-			GEOMETRY.FUEL_RESERVE_GRID_COLOR, true)
-	overlay.draw_rect(window, Color(border.r, border.g, border.b, 0.85), false, 1.0)
-	# Graduations à gauche de la fenêtre.
-	for index in range(5):
-		var fraction := float(index) / 4.0
-		var tick_y := inner.end.y - inner.size.y * fraction
-		var tick_color := accent if (low or fraction <= ratio + 0.001) \
-			else GEOMETRY.FUEL_RESERVE_TICK_COLOR
-		overlay.draw_rect(Rect2(inner.position.x - 10.0, tick_y - 1.0, 6.0, 2.0),
-			tick_color, true)
-	# Repère E en bas à droite de la fenêtre, lisible sur le carburant ou le fond.
-	var letter_pos := Vector2(window.end.x - 4.0, window.end.y - 4.0)
-	overlay.draw_string_outline(HangarAssets.font(), letter_pos, "E",
-		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.FUEL_RESERVE_LETTER_WIDTH,
-		GEOMETRY.FUEL_RESERVE_LETTER_SIZE, 2, Color(0.03, 0.06, 0.09, 0.9))
-	overlay.draw_string(HangarAssets.font(), letter_pos, "E",
-		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.FUEL_RESERVE_LETTER_WIDTH,
-		GEOMETRY.FUEL_RESERVE_LETTER_SIZE, Color(0.95, 0.97, 1.0, 0.94))
-	overlay.draw_rect(rect, border, false, 1.0)
-	draw_corner_accents(overlay, rect, 4.0, accent)
+		overlay.draw_rect(fill, ink)
+		overlay.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 1)),
+			Color("ffaba0") if low else GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR)
+	for index in range(1, 10):
+		var x := inner.position.x + inner.size.x * index / 10.0
+		overlay.draw_rect(Rect2(x - 0.5, inner.position.y, 1, inner.size.y),
+			GEOMETRY.FUEL_RESERVE_GRID_COLOR)
+	var font := HangarAssets.font()
+	var caption := _t("UI_HANGAR_FUEL")
+	overlay.draw_string(font, Vector2(window.position.x, rect.position.y + 15), caption,
+		HORIZONTAL_ALIGNMENT_LEFT, 49, fit_font_size(font, caption, 49, 8, 6), accent)
+	var percent := clampi(roundi(ratio * 100), 1 if ratio > 0 else 0, 100)
+	overlay.draw_string(font, Vector2(window.end.x - 39, rect.position.y + 16),
+		"%d%%" % percent, HORIZONTAL_ALIGNMENT_RIGHT, 39, 11, Color("fff3db"))
 
 
 static func _draw_fuel(overlay, controller: GameController, flash: float) -> void:
@@ -594,16 +592,26 @@ static func _draw_objective_pointer(overlay, controller: GameController) -> void
 		else GEOMETRY.POINTER_CENTER + direction.normalized() * GEOMETRY.POINTER_RANGE
 	marker.x = clampf(marker.x, GEOMETRY.POINTER_EDGE_LEFT, GEOMETRY.POINTER_EDGE_RIGHT)
 	marker.y = clampf(marker.y, GEOMETRY.POINTER_MARGIN_Y.x, GEOMETRY.POINTER_MARGIN_Y.y)
+	if marker.x > GEOMETRY.CRYSTAL_PANEL_RECT.position.x - 20:
+		marker.y = clampf(marker.y, GEOMETRY.FUEL_PANEL.end.y + 14, GEOMETRY.pause_rect().position.y - 40)
 	# Le bandeau d'environnement occupe le coin haut gauche : le pointeur
 	# d'objectif glisse sous lui au lieu de le recouvrir.
-	if controller.level_environment != null and controller.level_environment.hud_visible() \
-			and marker.x < GEOMETRY.ENV_BADGE_RECT.end.x + 14.0 \
+	if marker.x < GEOMETRY.ENV_BADGE_RECT.end.x + 14.0 \
 			and marker.y < GEOMETRY.ENV_BADGE_RECT.end.y + 16.0:
 		marker.y = GEOMETRY.ENV_BADGE_RECT.end.y + 18.0
-	var texture := HangarAssets.texture(GEOMETRY.POINTER_TEXTURE)
-	if texture != null:
-		_draw_centered(overlay, texture, marker, direction.angle(),
-			GEOMETRY.POINTER_SCALE, GEOMETRY.POINTER_TINT)
+	# L'introduction de zone est centrée comme le pointeur, y compris en 20:9.
+	if controller.level_environment != null and controller.level_environment.intro_visible() \
+			and GEOMETRY.ENV_INTRO_PANEL.grow(12.0).has_point(marker):
+		marker.y = GEOMETRY.ENV_INTRO_PANEL.end.y + 14.0
+	# Flèche vectorielle lisible, quelle que soit la nébuleuse en arrière-plan.
+	var aim := direction.normalized()
+	var across := aim.orthogonal()
+	var arrow := PackedVector2Array([marker + aim * 8, marker - aim * 6 + across * 8,
+		marker - aim * 3, marker - aim * 6 - across * 8])
+	overlay.draw_colored_polygon(arrow, Color("ffbf53"))
+	var badge := Rect2(marker + Vector2(-17, 17), Vector2(34, 17))
+	overlay.draw_rect(badge, Color("071529eb"))
+	overlay.draw_rect(badge, Color("bb8847"), false, 1)
 	var distance := int(controller.ship.position.distance_to(objective.position)
 		/ GEOMETRY.POINTER_DISTANCE_DIVISOR)
 	overlay.draw_string(HangarAssets.font(), marker + GEOMETRY.POINTER_DISTANCE_OFFSET,

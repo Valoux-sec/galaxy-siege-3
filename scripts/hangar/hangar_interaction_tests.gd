@@ -2414,7 +2414,7 @@ func _run() -> void:
 		== _base_texture(HangarAssets.module_layers(level_one_fuel, 2))
 		and _base_texture(level_overlay.module_layers_for(level_one_fuel))
 		!= _base_texture(HangarAssets.module_layers(level_one_fuel, 1)))
-	var fuel_art: Texture2D = HangarAssets.fuel_tank_art(1).get("art", null) as Texture2D
+	var fuel_art := HangarAssets.EQUIPMENT.texture(5,1,2)
 	var fuel_layers := level_overlay.module_layers_for(level_one_fuel)
 	var fuel_fill_index := -1
 	var fuel_art_index := -1
@@ -2426,7 +2426,7 @@ func _run() -> void:
 			fuel_art_index = index
 	var fuel_art_drawn := Vector2.ZERO
 	if fuel_art != null and fuel_art_index >= 0:
-		fuel_art_drawn = fuel_art.get_size() \
+		fuel_art_drawn = Vector2(fuel_art.get_image().get_used_rect().size) / 3.0 \
 			* (fuel_layers[fuel_art_index].get("scale", Vector2.ONE) as Vector2)
 	var fuel_metal_alpha := 0.0
 	var fuel_glass_alpha := 0.0
@@ -3042,8 +3042,8 @@ func _run() -> void:
 	shade_screen.call("_layout_stage")
 	var hd_background: Texture2D = background_rect.texture if background_rect != null else null
 	_check("fond de hangar HD utilisé en 1920 x 1080",
-		hd_background != null and hd_background.get_width() >= 3840
-		and hd_background.get_height() >= 2160
+		hd_background != null and hd_background.get_width() >= 1600
+		and hd_background.get_height() >= 900 and hd_background.get_image().has_mipmaps()
 		and background_rect.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,
 		str(hd_background.get_size()) if hd_background != null else "absent")
 	shade_screen.queue_free()
@@ -3371,6 +3371,10 @@ func _run() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("HANGAR_UI_REPORT " + JSON.stringify(report))
+	await get_tree().process_frame
+	Audio.stop_music(false)
+	Audio.stop_all_sfx()
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if _failures == 0 else 1)
 
 

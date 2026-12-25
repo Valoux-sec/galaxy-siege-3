@@ -19,31 +19,31 @@ script = ExtResource("2_layout")
 [node name="CONTINUE_RECT" type="Control" parent="MainMenuLayout"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 711.0
-offset_top = 367.0
-offset_right = 807.0
-offset_bottom = 463.0
+offset_left = 48.0
+offset_top = 268.0
+offset_right = 332.0
+offset_bottom = 322.0
 
 [node name="TROPHY_RECT" type="Control" parent="MainMenuLayout"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 486.0
-offset_top = 404.0
-offset_right = 544.0
-offset_bottom = 456.0
+offset_left = 48.0
+offset_top = 334.0
+offset_right = 136.0
+offset_bottom = 398.0
 
 [node name="SETTINGS_RECT" type="Control" parent="MainMenuLayout"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 566.0
-offset_top = 404.0
-offset_right = 624.0
-offset_bottom = 456.0
+offset_left = 146.0
+offset_top = 334.0
+offset_right = 234.0
+offset_bottom = 398.0
 
 [node name="RECORDS_RECT" type="Control" parent="MainMenuLayout"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 128.0
-offset_bottom = 60.0
+offset_left = 244.0
+offset_top = 334.0
+offset_right = 332.0
+offset_bottom = 398.0

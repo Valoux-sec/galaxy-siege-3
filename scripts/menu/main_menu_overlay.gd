@@ -1,14 +1,7 @@
 class_name MainMenuOverlay
 extends Control
-## Boutons de `mainMenu`, superposés au décor original rendu par SceneView.
-##
-## Les rectangles reprennent les MButton de Data/scenes.json : play
-## (759/415, 96 × 96), trophées (517/431), réglages (597/431) et records
-## (24/24, 104 × 36). Le bouton « Plus de jeux » (673/431) est retiré, et les
-## anciens boutons rouges de la scène sont masqués : le skin redessine les
-## quatre boutons (panneaux sombres, icônes vectorielles). Cette couche gère
-## l'état, les zones de clic, les libellés et le retour visuel du survol.
-##
+## Les boutons de la colonne de gauche utilisent les mêmes rectangles
+## pour le dessin, le focus, les clics et le tactile.
 ## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
 ##   main_menu_geometry.gd : nombres, accès au JSON, libellés des boutons
 ##   main_menu_skin.gd     : tout le dessin
@@ -43,7 +36,7 @@ var _tooltip_key := ""
 var _pressed_key := ""
 var _stick_axes := Vector2.ZERO
 var _stick_direction := Vector2i.ZERO
-var _touch_active := false
+var _touch_id := -1
 var notice := ""
 var render_mode := false
 
@@ -77,8 +70,7 @@ func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
 
 
 func apply_stage_layout(value: Vector2) -> void:
-	## Largeur logique étendue (mobile 20:9) : le groupe de boutons de droite
-	## suit le bord droit, Records reste ancré à gauche.
+	## Les boutons restent groupés sur la partie calme de l'illustration.
 	_ensure_base_rects()
 	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
 	_apply_layout()
@@ -96,12 +88,10 @@ func _ensure_base_rects() -> void:
 
 
 func _apply_layout() -> void:
-	_rects.clear()
-	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var inset := maxf(0.0, stage_size.x - App.STAGE_SIZE.x) * 0.14
 	for key in _base_rects:
 		var rect: Rect2 = _base_rects[key]
-		if str(key) != "records":
-			rect.position.x += extra
+		rect.position.x += inset
 		_rects[key] = rect
 
 
@@ -166,6 +156,7 @@ func set_render_mode(value: bool) -> void:
 		_hover_key = ""
 		_tooltip_key = ""
 		_pressed_key = ""
+		_touch_id = -1
 		_stick_axes = Vector2.ZERO
 		_stick_direction = Vector2i.ZERO
 	queue_redraw()
@@ -184,7 +175,7 @@ func _on_language_changed(language: String) -> void:
 
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
-	SKIN.draw(target, state, _hover_key, notice, _all_rects(), stage_size)
+	SKIN.draw(target, state, _hover_key, notice, _all_rects(), stage_size, _pressed_key)
 	# Infobulle au survol uniquement : les rendus de référence sans survol
 	# restent identiques au pixel près.
 	if draw_target == null and not render_mode and not _tooltip_key.is_empty():
@@ -195,18 +186,28 @@ func _draw() -> void:
 				UX_KIT.draw_tooltip(self, anchor, tip, stage_size)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_touch_id = -1
+		_pressed_key = ""
+		_tooltip_key = ""
+		_stick_axes = Vector2.ZERO
+		_stick_direction = Vector2i.ZERO
+		queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		# Un vrai mouvement souris reprend la main après un toucher : sans
-		# cela, la souris resterait ignorée jusqu'au rechargement de l'écran.
-		_touch_active = false
+		if _touch_id >= 0:
+			return
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		_touch_active = false
+		if _touch_id >= 0:
+			return
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -217,17 +218,24 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenTouch:
-		_touch_active = true
 		var touch := event as InputEventScreenTouch
-		if touch.pressed:
+		if touch.pressed and _touch_id == -1:
+			_touch_id = touch.index
 			_begin_press(touch.position)
-		else:
-			_end_press(touch.position)
+		elif touch.index == _touch_id:
+			_touch_id = -1
+			if touch.canceled:
+				_pressed_key = ""
+			else:
+				_end_press(touch.position)
+			_hover_key = ""
+			_tooltip_key = ""
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenDrag:
-		_touch_active = true
 		var drag := event as InputEventScreenDrag
+		if drag.index != _touch_id:
+			return
 		mouse_position = drag.position
 		_update_hover(drag.position)
 		queue_redraw()
@@ -358,9 +366,7 @@ func _move_focus(direction: Vector2) -> void:
 		if primary <= 0.5:
 			continue
 		var perpendicular := absf(delta.x * direction.y - delta.y * direction.x)
-		# Un voisin presque à la même hauteur ne compte pas comme un voisin
-		# vertical : sinon ↑ depuis Trophées choisit Continuer (15 px plus haut)
-		# au lieu de Records.
+		# Ignore les candidats trop éloignés de l'axe demandé.
 		if primary < perpendicular * 0.5:
 			continue
 		var score := primary + perpendicular * 2.0
@@ -387,6 +393,7 @@ func _confirm_focus() -> void:
 		_hover_key = "continue" if keys.has("continue") else str(keys[0])
 	if _hover_key.is_empty():
 		return
+	Audio.play_sfx(2)
 	_activate(_hover_key)
 	queue_redraw()
 
@@ -401,7 +408,6 @@ func _activate(key: String) -> void:
 			settings_requested.emit()
 		"records":
 			records_requested.emit()
-			Audio.play_sfx(2)
 
 
 func _update_hover(position: Vector2) -> void:

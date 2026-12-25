@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "version": "0.10.0",
+  "version": "0.10.1",
   "checks": 694,
   "failures": [],
   "cases": [

@@ -378,6 +378,7 @@ func _test_wide_screens() -> void:
 		if screen == null:
 			_check("écran 20:9 construit : %s" % route, false)
 			continue
+		screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		screen.size = Vector2(2400, 1080)
 		screen.call("_layout_stage")
 		var stage: Control = screen.get("_stage")
@@ -405,9 +406,9 @@ func _test_wide_screens() -> void:
 			"main_menu":
 				var cont: Rect2 = overlay.call("_rect_for", "continue")
 				var records: Rect2 = overlay.call("_rect_for", "records")
-				_check("menu 20:9 : boutons au bord droit, records à gauche",
-					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
-					and is_equal_approx(records.position.x, 24.0)
+				_check("menu 20:9 : commandes regroupées sous le titre",
+					cont.end.x < logical.x * 0.45 and cont.position.x >= 48.0
+					and is_equal_approx(records.end.x, cont.end.x) and records.position.y > cont.end.y
 					and str(overlay.call("_key_at", cont.get_center())) == "continue"
 					and str(overlay.call("_key_at", records.get_center())) == "records",
 					"%s / %s" % [cont, records])
@@ -611,6 +612,7 @@ func _test_ultrawide_screens() -> void:
 		if screen == null:
 			_check("écran 21:9 construit : %s" % route, false)
 			continue
+		screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		screen.size = Vector2(2520, 1080)
 		screen.call("_layout_stage")
 		var stage: Control = screen.get("_stage")
@@ -642,9 +644,9 @@ func _test_ultrawide_screens() -> void:
 			"main_menu":
 				var cont: Rect2 = overlay.call("_rect_for", "continue")
 				var records: Rect2 = overlay.call("_rect_for", "records")
-				_check("menu 21:9 : boutons au bord droit, records à gauche",
-					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
-					and is_equal_approx(records.position.x, 24.0)
+				_check("menu 21:9 : commandes regroupées sous le titre",
+					cont.end.x < logical.x * 0.45 and cont.position.x >= 48.0
+					and is_equal_approx(records.end.x, cont.end.x) and records.position.y > cont.end.y
 					and str(overlay.call("_key_at", cont.get_center())) == "continue"
 					and str(overlay.call("_key_at", records.get_center())) == "records",
 					"%s / %s" % [cont, records])
@@ -728,6 +730,7 @@ func _test_android_safe_area_screens() -> void:
 			if screen == null:
 				_check("écran zone sûre construit : %s" % route, false)
 				continue
+			screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			screen.size = viewport
 			screen.set("_forced_safe_local", safe)
 			screen.call("_layout_stage")
@@ -815,11 +818,11 @@ func _test_android_safe_area_screens() -> void:
 								backdrop_shifts[MAP_GEOMETRY.GRID_NODE]),
 						"%s / %s" % [base_shifts, backdrop_shifts])
 				if route == "main_menu":
-					var shift := float(base_view.get("content_shift_x"))
-					var icon_stage := base_view.position \
-						+ Vector2(759.0 + shift, 415.0) * base_view.scale
-					var icon_screen := stage.position + icon_stage * stage.scale
 					var cont: Rect2 = overlay.call("_rect_for", "continue")
+					var origin := MAIN_MENU_GEOMETRY.continue_rect().get_center()
+					origin.x += maxf(0, (overlay.get("stage_size") as Vector2).x - App.STAGE_SIZE.x) * 0.14
+					var icon_stage := overlay.position + origin * overlay.scale
+					var icon_screen := stage.position + icon_stage * stage.scale
 					var click_stage := overlay.position + cont.get_center() * overlay.scale
 					var click_screen := stage.position + click_stage * stage.scale
 					_check("menu %s zone sûre : icône Continuer alignée sur le clic" % format_label,
@@ -883,6 +886,7 @@ func _touch_drag_inventory_to_sell(viewport_size: Vector2, safe: Rect2) -> Dicti
 	var packed := load(str(SCENES["shop"])) as PackedScene
 	var screen := packed.instantiate() as Control
 	host.add_child(screen)
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = viewport_size
 	screen.position = Vector2.ZERO
 	screen.set("_forced_safe_local", safe)
@@ -1053,6 +1057,7 @@ func _test_loading_screen() -> void:
 	_check("pas de lecture ni de préchargement en mode rendu",
 		not bool(screen.get("_auto_play")) and not bool(screen.get("_started"))
 		and not Router.route_preload_pending())
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(1920, 1080)
 	screen.call("_layout_title")
 	_check("nom du jeu dimensionné en 1080p",
@@ -1259,6 +1264,7 @@ func _test_language_select() -> void:
 		and not str(DataStore.get_text("UI_LANG_SUBTITLE")).is_empty()
 		and not str(DataStore.get_text("UI_LANG_HINT")).is_empty())
 	_check("focus initial sur la langue active", str(screen.get("_focus_key")) == "fr")
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(2400, 1080)
 	screen.call("_refresh_layout")
 	var wide_stage: Vector2 = screen.get("stage_size")
@@ -1626,18 +1632,18 @@ func _test_main_menu_navigation() -> void:
 	overlay._gui_input(_nav_key(KEY_LEFT))
 	_check("première flèche sélectionne Continuer", str(overlay.get("_hover_key")) == "continue")
 	overlay._gui_input(_nav_key(KEY_LEFT))
-	_check("gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
-	overlay._gui_input(_nav_key(KEY_LEFT))
 	_check("gauche : Trophées", str(overlay.get("_hover_key")) == "trophies")
-	overlay._gui_input(_nav_key(KEY_UP))
-	_check("haut : Records", str(overlay.get("_hover_key")) == "records")
-	overlay._gui_input(_nav_key(KEY_DOWN))
-	_check("bas : Trophées", str(overlay.get("_hover_key")) == "trophies")
 	overlay._gui_input(_nav_key(KEY_RIGHT))
 	_check("droite : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_key(KEY_RIGHT))
-	_check("droite : Continuer", str(overlay.get("_hover_key")) == "continue")
+	_check("droite : Records", str(overlay.get("_hover_key")) == "records")
+	overlay._gui_input(_nav_key(KEY_UP))
+	_check("haut : Continuer", str(overlay.get("_hover_key")) == "continue")
+	overlay._gui_input(_nav_key(KEY_DOWN))
+	_check("bas : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_key(KEY_LEFT))
+	_check("gauche : Trophées", str(overlay.get("_hover_key")) == "trophies")
+	overlay._gui_input(_nav_key(KEY_RIGHT))
 	overlay._gui_input(_nav_key(KEY_ENTER, true))
 	_check("écho d'Entrée ignoré", int(fired["settings"]) == 0)
 	overlay._gui_input(_nav_key(KEY_ENTER))
@@ -1652,8 +1658,8 @@ func _test_main_menu_navigation() -> void:
 	overlay._gui_input(_nav_key(KEY_F11))
 	_check("F11 laisse le focus en place", str(overlay.get("_hover_key")) == "settings")
 	overlay.set("_hover_key", "continue")
-	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_LEFT))
-	_check("croix gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
+	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_DOWN))
+	_check("croix bas : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A, false))
 	_check("relâchement A sans activation", int(fired["settings"]) == 2)
 	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A))
@@ -1661,16 +1667,16 @@ func _test_main_menu_navigation() -> void:
 	overlay.set("_hover_key", "continue")
 	overlay.set("_stick_axes", Vector2.ZERO)
 	overlay.set("_stick_direction", Vector2i.ZERO)
-	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -1.0))
-	_check("stick gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
-	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -0.9))
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 1.0))
+	_check("stick bas : Réglages", str(overlay.get("_hover_key")) == "settings")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 0.9))
 	_check("stick maintenu ne répète pas", str(overlay.get("_hover_key")) == "settings")
-	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
-	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 1.0))
-	_check("stick droit : retour à Continuer", str(overlay.get("_hover_key")) == "continue")
-	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 0.0))
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, -1.0))
-	_check("stick haut : Records", str(overlay.get("_hover_key")) == "records")
+	_check("stick haut : retour à Continuer", str(overlay.get("_hover_key")) == "continue")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 0.0))
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 1.0))
+	_check("stick droit : Records", str(overlay.get("_hover_key")) == "records")
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 0.0))
 	overlay._gui_input(_nav_key(KEY_ENTER))
 	_check("Entrée active Records", int(fired["records"]) == 1, str(fired))
@@ -1682,7 +1688,7 @@ func _test_main_menu_backdrop() -> void:
 	## Le fond fourni est obligatoire : il est chargé, couvre l'écran sans
 	## déformation et masque toujours le décor BG_mainMenu d'origine.
 	_start("main-menu backdrop")
-	var path := "res://assets/sprites/fonddujeu.png"
+	var path := MAIN_MENU_GEOMETRY.ORBIT_PATH
 	_check("fond d'accueil présent",
 		ResourceLoader.exists(path) or FileAccess.file_exists(path), path)
 	var state := ShipState.create_default()
@@ -1745,40 +1751,33 @@ func _test_main_menu_backdrop() -> void:
 		and hidden_main.has(bg_animation) and hidden_main.has(ship_animation)
 		and hidden_main.has(18) and hidden_main.has(171)
 		and hidden_main.has(172) and hidden_main.has(173))
-	## Fonds HD 3x : sources plus larges que le 4K, choisies dès que l'écran
-	## dépasse 1,5x pour que le fond soit réduit (mipmaps) et non agrandi.
-	var constants: Dictionary = screen.get_script().get_script_constant_map()
-	var menu_hd_path := str(constants.get("BACKDROP_HD_PATH", ""))
-	var hangar_hd_path := "res://assets/sprites/hd/backgroundhangar_hd.webp"
+	# Les illustrations sont chargées une fois, mipmaps incluses.
+	var menu_hd_path := MAIN_MENU_GEOMETRY.ORBIT_PATH
+	var hangar_hd_path := "res://assets/sprites/reborn_dock.png"
 	var menu_hd := App.load_mipmapped_texture(menu_hd_path)
 	var hangar_hd := App.load_mipmapped_texture(hangar_hd_path)
 	var hd_pair_cached := App.mipmapped_cache_limit() < 2 \
 		or (App.load_mipmapped_texture(menu_hd_path) == menu_hd \
 			and App.load_mipmapped_texture(hangar_hd_path) == hangar_hd)
-	_check("fond d'accueil HD 4K présent", menu_hd != null
-		and menu_hd.get_width() >= 3840 and menu_hd.get_height() >= 2160,
-		str(menu_hd.get_size()) if menu_hd != null else "absent")
-	_check("fond de hangar HD 4K présent", hangar_hd != null
-		and hangar_hd.get_width() >= 3840 and hangar_hd.get_height() >= 2160
-		and hd_pair_cached,
-		str(hangar_hd.get_size()) if hangar_hd != null else "absent")
+	_check("illustration orbitale native avec mipmaps", menu_hd != null
+		and menu_hd.get_width() >= 1600 and menu_hd.get_height() >= 900
+		and menu_hd.get_image().has_mipmaps())
+	_check("illustration du dock native avec mipmaps", hangar_hd != null
+		and hangar_hd.get_width() >= 1600 and hangar_hd.get_height() >= 900
+		and hangar_hd.get_image().has_mipmaps() and hd_pair_cached)
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(820, 480)
 	screen.call("_layout_stage")
-	_check("fond d'accueil d'origine conservé en 820 x 480",
-		backdrop != null and texture != null and menu_hd != null
+	_check("fond filtré en 820 x 480", backdrop != null and texture != null
 		and backdrop.texture == texture
-		and backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR)
+		and backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	screen.size = Vector2(1920, 1080)
 	screen.call("_layout_stage")
 	var hd_stage := screen.get("_stage") as Control
-	_check("fond d'accueil HD utilisé en 1920 x 1080",
-		backdrop != null and menu_hd != null and backdrop.texture != null
-		and backdrop.texture.get_width() >= 3840
-		and backdrop.texture.get_height() >= 2160
-		and backdrop.texture != texture
+	_check("fond conservé au redimensionnement 1080p", backdrop != null
+		and backdrop.texture == texture and texture != null
 		and backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		and hd_stage != null and hd_stage.scale.x >= 1.5,
-		"filtre=%d" % (backdrop.texture_filter if backdrop != null else -1))
+		and hd_stage != null and hd_stage.scale.x >= 1.5)
 	_release(screen)
 	_end()
 
@@ -1870,6 +1869,7 @@ func _test_background_glow() -> void:
 		if wide_screen == null:
 			_check("%s 20:9 : lueur alignée sur le décor" % wide_route, false)
 			continue
+		wide_screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		wide_screen.size = Vector2(2400, 1080)
 		wide_screen.call("_layout_stage")
 		var wide_glow = wide_screen.get("_backdrop_glow")
@@ -4357,6 +4357,7 @@ func _audit_farm_portal(result: Dictionary) -> void:
 		_audit_fail(result, "portail", "scène farm.tscn absente")
 		return
 	var screen := packed.instantiate()
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(App.STAGE_SIZE)
 	screen.call("_ready")
 	screen.call("setup", {"renderMode": true, "state": _audit_state(), "dailyDate": "2026-12-19"})
@@ -4468,6 +4469,7 @@ func _audit_pause(result: Dictionary) -> void:
 			if dynamic_button != null:
 				entry["texts"].append(dynamic_button.text)
 		screen.set("controller", null)
+		controller.cleanup()
 		var box := title.get_parent() as VBoxContainer
 		var panel := box.get_parent() as PanelContainer if box != null else null
 		if panel == null or box == null:
@@ -4513,8 +4515,8 @@ func _test_space_tint() -> void:
 	## la vraie texture HD de l1, puis rejoue les deux échelles sur une petite
 	## texture et vérifie le choix de couche.
 	_start("teinte l1/l2")
-	var hd := Image.load_from_file(
-		"res://assets/sprites/hd/DefineSprite_626_Space_StarB_pic/1.png")
+	var hd := Image.load_from_file(ProjectSettings.globalize_path(
+		"res://assets/sprites/hd/DefineSprite_626_Space_StarB_pic/1.png"))
 	var hd_ok := hd != null and not hd.is_empty()
 	var hd_blue := Color8(0, 0, 0, 0)
 	if hd_ok:
@@ -4579,8 +4581,8 @@ func _test_decor_tiles() -> void:
 	## couture, et les tuiles MFillSprite (l1, l2, grille) doivent être coupées
 	## au cadre au lieu de déborder d'une tuile entière.
 	_start("tiles de décor")
-	var l2 := Image.load_from_file(
-		"res://assets/sprites/hd/DefineSprite_628_Space_StarF_pic/1.png")
+	var l2 := Image.load_from_file(ProjectSettings.globalize_path(
+		"res://assets/sprites/hd/DefineSprite_628_Space_StarF_pic/1.png"))
 	var l2_ok := l2 != null and not l2.is_empty()
 	_check("Space_StarF HD chargé", l2_ok)
 	if l2_ok:
@@ -4858,7 +4860,8 @@ func _test_shop_module_panel() -> void:
 		hidden_names.has("descFrame") and portrait_animation == 166,
 		"%s / portrait=%d" % [hidden_names, portrait_animation])
 	_check("boutique : bouton restaurer les achats masqué",
-		hidden_names.has("restoreBtn") and not hidden_names.has("defaultAcceptor"),
+		hidden_names.has("restoreBtn") and hidden_names.has("defaultAcceptor")
+		and hidden_names.has("trash") and hidden_names.has("crystallsCounter"),
 		str(hidden_names))
 	var base_shifts: Dictionary = base_view.get("node_shifts") \
 		if base_view != null else {}

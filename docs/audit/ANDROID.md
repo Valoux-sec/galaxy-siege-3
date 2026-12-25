@@ -36,6 +36,10 @@ qui sont absents.
 | `build/android/GalaxySiege3-0.10.0-release.apk` | 16 décembre 2026 | 304 237 280 o | `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166` |
 | `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 21 décembre 2026 | 159 132 753 o | `af0e167231b63bdb7b9b04fcb4306977b2b4058e45471b8b3de9f71c6999cdca` |
 | `build/android/GalaxySiegeReborn-0.10.0-release.apk` | 18 décembre 2026 | 256 978 677 o | `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f` |
+| `build/android/GalaxySiegeReborn-0.10.1-release.aab` | 25 décembre 2026 | 151 242 714 o | `579103e393955f5fa2e1360d2696ae82ec0c7a17bb67dba7fff134d47a3b3953` |
+| `build/android/GalaxySiegeReborn-0.10.1-release.apk` | 25 décembre 2026 | 300 696 905 o | `81c6ea727c66e895003a1ea3ca25ac6897051ab04529f322af04fb650fa40603` |
+
+L'AAB release Reborn `build/android/GalaxySiegeReborn-0.10.1-release.aab` (versionCode 1011, versionName 0.10.1, 151 242 714 o, SHA-256 `579103e393955f5fa2e1360d2696ae82ec0c7a17bb67dba7fff134d47a3b3953`) est exporté le 25 décembre 2026 avec le preset `Android AAB Release` ; l'APK universel `build/android/GalaxySiegeReborn-0.10.1-release.apk` (300 696 905 o, SHA-256 `81c6ea727c66e895003a1ea3ca25ac6897051ab04529f322af04fb650fa40603`) en est dérivé par `tools/export_android_apk.sh` (package `galaxysiegereborn.apk`, apksigner OK).
 
 Il n'y a **pas** d'APK debug, ni de `build/android/BUILD-INFO.txt` ou
 `SHA256SUMS.txt` dans le dossier au 21 décembre 2026. L'AAB Reborn a été

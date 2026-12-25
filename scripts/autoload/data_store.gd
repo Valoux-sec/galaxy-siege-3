@@ -321,6 +321,22 @@ func get_texture(texture_id: int) -> Dictionary:
 	return _dict_from(_dict_from(_dict("textures").get("textures", {})).get(str(texture_id), {}))
 
 
+var _texture_name_index: Dictionary = {}
+
+
+func find_texture_id(texture_name: String) -> int:
+	## Retrouve l'ID d'une texture par son nom logique dans Data/textures.json.
+	## Retourne -1 si aucune entrée ne porte ce nom.
+	if _texture_name_index.is_empty():
+		var textures := _dict_from(_dict("textures").get("textures", {}))
+		for key in textures.keys():
+			var entry := _dict_from(textures[key])
+			var entry_name := str(entry.get("name", ""))
+			if not entry_name.is_empty():
+				_texture_name_index[entry_name] = int(key)
+	return int(_texture_name_index.get(texture_name, -1))
+
+
 func set_active_language(language: String) -> bool:
 	var languages := _dict_from(_dict("texts").get("languages", {}))
 	if not languages.has(language):

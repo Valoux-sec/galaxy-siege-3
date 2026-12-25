@@ -5,8 +5,8 @@
  "counts": {
   "scenes": 11,
   "objects": 127,
-  "textures": 205,
-  "texturesWithSprite": 202,
+  "textures": 285,
+  "texturesWithSprite": 282,
   "symbols": 289,
   "sounds": 65,
   "fonts": 1,
@@ -35,8 +35,8 @@
   },
   "textures": {
    "file": "textures.json",
-   "bytes": 55165,
-   "sha256": "373263da012ba00e2bfb7c4b5f0141cb207875662245f2e5fae67534a65852f3"
+   "bytes": 102473,
+   "sha256": "7b36566f50e40a948f9b7e6426b3a7cceeb7cf24d03e7d3ac5a2fbf0996a6e95"
   },
   "symbols": {
    "file": "symbols.json",

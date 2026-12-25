@@ -1,0 +1,2180 @@
+{
+  "summary": {
+    "schema": "analyse-graphique.modules/1",
+    "generated": "2026-12-24",
+    "sources": [
+      "Data/modules.json",
+      "Data/ship_modules.json",
+      "docs/module_stats.json",
+      "docs/MODULE-TABLE.md",
+      "docs/ROCKET-LAUNCHER-KIT.md",
+      "scripts/ship/module_catalog.gd",
+      "scripts/ship/ship_grid.gd",
+      "scripts/ship/ship_stats.gd",
+      "scripts/ship/ship_state.gd",
+      "scripts/progression/progress_rules.gd",
+      "scripts/viewer/module_lab_data.gd",
+      "scripts/hangar/*",
+      "scripts/craft/*",
+      "scripts/shop/*",
+      "docs/renders/modules/module-lab-report.json"
+    ],
+    "typeCount": 20,
+    "families": [
+      {
+        "id": "cabines",
+        "label": "Cabines",
+        "types": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "typeCount": 4,
+        "premiumTypes": [
+          1,
+          2,
+          3
+        ],
+        "catalogModules": 80,
+        "maxPriceL1": 45,
+        "maxPriceMax": 2910
+      },
+      {
+        "id": "armes",
+        "label": "Armes",
+        "types": [
+          10,
+          15,
+          30,
+          35,
+          36,
+          50,
+          60,
+          61,
+          62
+        ],
+        "typeCount": 9,
+        "premiumTypes": [
+          36
+        ],
+        "catalogModules": 180,
+        "maxPriceL1": 20,
+        "maxPriceMax": 1293
+      },
+      {
+        "id": "defenses",
+        "label": "Défenses",
+        "types": [
+          20,
+          40
+        ],
+        "typeCount": 2,
+        "premiumTypes": [],
+        "catalogModules": 40,
+        "maxPriceL1": 90,
+        "maxPriceMax": 5820
+      },
+      {
+        "id": "carburant",
+        "label": "Carburant",
+        "types": [
+          5
+        ],
+        "typeCount": 1,
+        "premiumTypes": [],
+        "catalogModules": 20,
+        "maxPriceL1": 3,
+        "maxPriceMax": 194
+      },
+      {
+        "id": "utilitaire",
+        "label": "Utilitaire",
+        "types": [
+          25
+        ],
+        "typeCount": 1,
+        "premiumTypes": [],
+        "catalogModules": 20,
+        "maxPriceL1": 8,
+        "maxPriceMax": 517
+      },
+      {
+        "id": "speciaux",
+        "label": "Modules spéciaux (bouton)",
+        "types": [
+          55,
+          56,
+          57
+        ],
+        "typeCount": 3,
+        "premiumTypes": [],
+        "catalogModules": 7,
+        "maxPriceL1": 100,
+        "maxPriceMax": 600
+      }
+    ],
+    "premiumTypes": [
+      1,
+      2,
+      3,
+      36
+    ],
+    "startingTypes": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "premiumUnlockPairs": [
+      [
+        36,
+        1
+      ],
+      [
+        36,
+        3
+      ],
+      [
+        36,
+        5
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "startingUnlocks": [
+      [
+        5,
+        1
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        15,
+        1
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "buttonTypes": [
+      55,
+      56,
+      57
+    ],
+    "craftedType": 50,
+    "maxLevels": {
+      "default": 20,
+      "50": 38,
+      "55": 3,
+      "56": 1,
+      "57": 3
+    },
+    "catalogModulesLab": 347,
+    "catalogLayersLab": 1298,
+    "labOk": true,
+    "labMissingArt": [],
+    "labViewport": [
+      2000,
+      1700
+    ],
+    "priceMultiplierRange": [
+      1.0,
+      64.67
+    ],
+    "priceRule": "Prix(L) = int(prix1 + prix1 × Σ_{k=2}^{L-1} max(2,k)/3) (accumulation flottante, troncature entière à l'affichage) ; +64,6 % × 64,6 entre niveaux 1 et 20 pour tous les types standard.",
+    "variantB": {
+      "used": true,
+      "calculated": true,
+      "warning": "Niveau 1 de référence ; niveaux supérieurs calculés avec la variante B (arithmétique entière non signée) et à confirmer sur appareil.",
+      "typesDifferentAB": [
+        {
+          "type": 5,
+          "name": "FUEL",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 10,
+          "name": "RIFFLE",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 15,
+          "name": "LASER",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 20,
+          "name": "SHIELD",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "12",
+            "13",
+            "14",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 30,
+          "name": "ROCKET",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 35,
+          "name": "ALIENGUN",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 36,
+          "name": "PLASMA",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 40,
+          "name": "SHIELD2",
+          "levels": [
+            "2",
+            "3",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 60,
+          "name": "RAILGUN",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        },
+        {
+          "type": 61,
+          "name": "SCATTER",
+          "levels": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "3"
+        },
+        {
+          "type": 62,
+          "name": "TESLA",
+          "levels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "firstLevel": "2"
+        }
+      ],
+      "typesIdenticalAB": [
+        {
+          "type": 0,
+          "name": "CABIN"
+        },
+        {
+          "type": 1,
+          "name": "CABIN_1"
+        },
+        {
+          "type": 2,
+          "name": "CABIN_2"
+        },
+        {
+          "type": 3,
+          "name": "CABIN_3"
+        },
+        {
+          "type": 25,
+          "name": "GRABBER"
+        },
+        {
+          "type": 50,
+          "name": "CRAFTED"
+        },
+        {
+          "type": 55,
+          "name": "NUKE"
+        },
+        {
+          "type": 56,
+          "name": "HEAL"
+        },
+        {
+          "type": 57,
+          "name": "CALL"
+        }
+      ]
+    },
+    "hpFloor": {
+      "affectedTypeCount": 12,
+      "affectedTypes": [
+        {
+          "type": 5,
+          "nameKey": "FUEL",
+          "levelCount": 5,
+          "firstLevel": {
+            "level": 4,
+            "raw": 7,
+            "runtime": 8
+          },
+          "maxGap": {
+            "level": 5,
+            "raw": 7,
+            "runtime": 9
+          }
+        },
+        {
+          "type": 10,
+          "nameKey": "RIFFLE",
+          "levelCount": 6,
+          "firstLevel": {
+            "level": 2,
+            "raw": 12,
+            "runtime": 13
+          },
+          "maxGap": {
+            "level": 7,
+            "raw": 23,
+            "runtime": 25
+          }
+        },
+        {
+          "type": 15,
+          "nameKey": "LASER",
+          "levelCount": 15,
+          "firstLevel": {
+            "level": 2,
+            "raw": 5,
+            "runtime": 6
+          },
+          "maxGap": {
+            "level": 5,
+            "raw": 5,
+            "runtime": 9
+          }
+        },
+        {
+          "type": 20,
+          "nameKey": "SHIELD",
+          "levelCount": 1,
+          "firstLevel": {
+            "level": 2,
+            "raw": 25,
+            "runtime": 28
+          },
+          "maxGap": {
+            "level": 2,
+            "raw": 25,
+            "runtime": 28
+          }
+        },
+        {
+          "type": 25,
+          "nameKey": "GRABBER",
+          "levelCount": 19,
+          "firstLevel": {
+            "level": 2,
+            "raw": 5,
+            "runtime": 6
+          },
+          "maxGap": {
+            "level": 20,
+            "raw": 5,
+            "runtime": 24
+          }
+        },
+        {
+          "type": 30,
+          "nameKey": "ROCKET",
+          "levelCount": 6,
+          "firstLevel": {
+            "level": 8,
+            "raw": 39,
+            "runtime": 40
+          },
+          "maxGap": {
+            "level": 9,
+            "raw": 39,
+            "runtime": 41
+          }
+        },
+        {
+          "type": 35,
+          "nameKey": "ALIENGUN",
+          "levelCount": 8,
+          "firstLevel": {
+            "level": 2,
+            "raw": 10,
+            "runtime": 11
+          },
+          "maxGap": {
+            "level": 7,
+            "raw": 19,
+            "runtime": 22
+          }
+        },
+        {
+          "type": 36,
+          "nameKey": "PLASMA",
+          "levelCount": 8,
+          "firstLevel": {
+            "level": 8,
+            "raw": 220,
+            "runtime": 222
+          },
+          "maxGap": {
+            "level": 16,
+            "raw": 869,
+            "runtime": 875
+          }
+        },
+        {
+          "type": 40,
+          "nameKey": "SHIELD2",
+          "levelCount": 1,
+          "firstLevel": {
+            "level": 2,
+            "raw": 600,
+            "runtime": 660
+          },
+          "maxGap": {
+            "level": 2,
+            "raw": 600,
+            "runtime": 660
+          }
+        },
+        {
+          "type": 60,
+          "nameKey": "RAILGUN",
+          "levelCount": 5,
+          "firstLevel": {
+            "level": 5,
+            "raw": 55,
+            "runtime": 56
+          },
+          "maxGap": {
+            "level": 19,
+            "raw": 3378,
+            "runtime": 3380
+          }
+        },
+        {
+          "type": 61,
+          "nameKey": "SCATTER",
+          "levelCount": 6,
+          "firstLevel": {
+            "level": 7,
+            "raw": 55,
+            "runtime": 56
+          },
+          "maxGap": {
+            "level": 12,
+            "raw": 110,
+            "runtime": 112
+          }
+        },
+        {
+          "type": 62,
+          "nameKey": "TESLA",
+          "levelCount": 7,
+          "firstLevel": {
+            "level": 5,
+            "raw": 33,
+            "runtime": 34
+          },
+          "maxGap": {
+            "level": 6,
+            "raw": 33,
+            "runtime": 35
+          }
+        }
+      ],
+      "affectedLevelCount": 87,
+      "specialNukeRuntime": [
+        20,
+        22,
+        24
+      ],
+      "rule": "HP(L) = max(HP_données(L), HP(L-1) + max(1, round(0.1 × HP(1)))) — ModuleCatalog._with_hp_progression."
+    },
+    "economy": {
+      "startCrystals": 0,
+      "startPortSize": 13,
+      "startEngineers": 3,
+      "maxPortSize": 45,
+      "sellRefund": 0.5,
+      "sellFormula": "floor(prix / 2 + 0,6)",
+      "crystalPacksExcluded": true,
+      "startShip": {
+        "ship": [
+          "CABIN 0 niv. 1 (4,2)",
+          "GRABBER 25 niv. 1 (4,3)",
+          "FUEL 5 niv. 1 (4,4)"
+        ],
+        "store": [
+          "RIFFLE 10 niv. 1",
+          "GRABBER 25 niv. 1"
+        ]
+      }
+    },
+    "premiumUsd": {
+      "36": {
+        "1": 0.99,
+        "3": 1.99,
+        "5": 2.99,
+        "10": 3.99
+      },
+      "1": {
+        "5": 2.99
+      },
+      "2": {
+        "5": 2.99
+      },
+      "3": {
+        "5": 2.99
+      }
+    },
+    "charts": [
+      {
+        "id": "C1",
+        "title": "Carte du port 9×5 : ordre de déblocage 1 à 45",
+        "type": "heatmap",
+        "data": "port.unlockOrder",
+        "note": "colorer par paliers 1-13 (départ), 14-21, 22-36, 37-45 ; afficher les coordonnées des modules de départ."
+      },
+      {
+        "id": "C2",
+        "title": "Prix niveau 1 vs niveau 20 par module",
+        "type": "barres groupées / log",
+        "data": "types[].priceL1, priceMax",
+        "note": "couleur = famille, hachures = premium, logarithme conseillé (3 → 5820 cristaux)."
+      },
+      {
+        "id": "C3",
+        "title": "Multiplicateurs de croissance L1 → L20",
+        "type": "barres horizontales / small multiples",
+        "data": "types[].growth",
+        "note": "prix ×64,6 pour tous ; comparer dégâts (×21 à ×340), portée (×1,17 à ×15,8), PV (×11 à ×1351), délai (÷11 à ÷32)."
+      },
+      {
+        "id": "C4",
+        "title": "Nuage prix L20 vs dégâts L20",
+        "type": "scatter log-log, taille = HP",
+        "data": "types[]",
+        "note": "ARMES uniquement (10,15,30,35,36,60,61,62) ; montrer les armes rentables et les outliers (ROCKET 2040 dégâts, RAILGUN 972, PLASMA premium)."
+      },
+      {
+        "id": "C5",
+        "title": "Frise des déblocages de récompenses",
+        "type": "timeline horizontale 0-127",
+        "data": "types[].awardMinLevel",
+        "note": "jalons 0 (FUEL, GRABBER, RIFFLE, LASER), 7 CALL, 9 NUKE, 11 HEAL, 20 ALIENGUN, 40 SHIELD2, 60 RAILGUN, 80 SCATTER, 100 TESLA ; hors frise : 50 fabrication, 4 premium, 0 cabine."
+      },
+      {
+        "id": "C6",
+        "title": "Couverture de l'atelier des modules",
+        "type": "barres empilées par famille",
+        "data": "families[].catalogModules, lab.layers",
+        "note": "347 modules et 1298 couches ; 20 types × 20 niveaux sauf 55/57 (3), 56 (1), 50 (20 affichés sur 38)."
+      }
+    ]
+  },
+  "port": {
+    "cols": 9,
+    "rows": 5,
+    "cellPixels": 50,
+    "gridWidthPx": 450,
+    "gridHeightPx": 250,
+    "portSizeDefault": 13,
+    "portSizeMax": 45,
+    "engineersDefault": 3,
+    "engineersMax": 40,
+    "unlockOrder": [
+      [
+        44,
+        42,
+        40,
+        38,
+        37,
+        39,
+        41,
+        43,
+        45
+      ],
+      [
+        35,
+        28,
+        26,
+        24,
+        22,
+        23,
+        25,
+        27,
+        36
+      ],
+      [
+        33,
+        20,
+        14,
+        8,
+        3,
+        9,
+        15,
+        21,
+        34
+      ],
+      [
+        31,
+        18,
+        12,
+        6,
+        2,
+        7,
+        13,
+        19,
+        32
+      ],
+      [
+        29,
+        16,
+        10,
+        4,
+        1,
+        5,
+        11,
+        17,
+        30
+      ]
+    ],
+    "unlockRule": "unlockOrder[4 - cy][4 + cx] <= portSize",
+    "initialCellCount": 13,
+    "initialCells": [
+      {
+        "col": 4,
+        "row": 4,
+        "order": 1
+      },
+      {
+        "col": 4,
+        "row": 3,
+        "order": 2
+      },
+      {
+        "col": 4,
+        "row": 2,
+        "order": 3
+      },
+      {
+        "col": 3,
+        "row": 4,
+        "order": 4
+      },
+      {
+        "col": 5,
+        "row": 4,
+        "order": 5
+      },
+      {
+        "col": 3,
+        "row": 3,
+        "order": 6
+      },
+      {
+        "col": 5,
+        "row": 3,
+        "order": 7
+      },
+      {
+        "col": 3,
+        "row": 2,
+        "order": 8
+      },
+      {
+        "col": 5,
+        "row": 2,
+        "order": 9
+      },
+      {
+        "col": 2,
+        "row": 4,
+        "order": 10
+      },
+      {
+        "col": 6,
+        "row": 4,
+        "order": 11
+      },
+      {
+        "col": 2,
+        "row": 3,
+        "order": 12
+      },
+      {
+        "col": 6,
+        "row": 3,
+        "order": 13
+      }
+    ],
+    "initialShape": "Pyramide centrée en bas : rangée 4 (cols 2-6), rangée 3 (cols 2-6), rangée 2 (cols 3-5).",
+    "tiers": [
+      {
+        "range": "1-13",
+        "label": "Départ (portSize 13)",
+        "count": 13
+      },
+      {
+        "range": "14-21",
+        "label": "Extension 1",
+        "count": 8
+      },
+      {
+        "range": "22-36",
+        "label": "Extension 2",
+        "count": 15
+      },
+      {
+        "range": "37-45",
+        "label": "Extension 3 (port complet)",
+        "count": 9
+      }
+    ],
+    "note": "portSize = nombre de cases débloquées (1 à 45) ; ordre de déblocage par priorité croissante, pas par distance euclidienne."
+  },
+  "families": [
+    {
+      "id": "cabines",
+      "label": "Cabines",
+      "types": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "typeCount": 4,
+      "premiumTypes": [
+        1,
+        2,
+        3
+      ],
+      "catalogModules": 80,
+      "maxPriceL1": 45,
+      "maxPriceMax": 2910
+    },
+    {
+      "id": "armes",
+      "label": "Armes",
+      "types": [
+        10,
+        15,
+        30,
+        35,
+        36,
+        50,
+        60,
+        61,
+        62
+      ],
+      "typeCount": 9,
+      "premiumTypes": [
+        36
+      ],
+      "catalogModules": 180,
+      "maxPriceL1": 20,
+      "maxPriceMax": 1293
+    },
+    {
+      "id": "defenses",
+      "label": "Défenses",
+      "types": [
+        20,
+        40
+      ],
+      "typeCount": 2,
+      "premiumTypes": [],
+      "catalogModules": 40,
+      "maxPriceL1": 90,
+      "maxPriceMax": 5820
+    },
+    {
+      "id": "carburant",
+      "label": "Carburant",
+      "types": [
+        5
+      ],
+      "typeCount": 1,
+      "premiumTypes": [],
+      "catalogModules": 20,
+      "maxPriceL1": 3,
+      "maxPriceMax": 194
+    },
+    {
+      "id": "utilitaire",
+      "label": "Utilitaire",
+      "types": [
+        25
+      ],
+      "typeCount": 1,
+      "premiumTypes": [],
+      "catalogModules": 20,
+      "maxPriceL1": 8,
+      "maxPriceMax": 517
+    },
+    {
+      "id": "speciaux",
+      "label": "Modules spéciaux (bouton)",
+      "types": [
+        55,
+        56,
+        57
+      ],
+      "typeCount": 3,
+      "premiumTypes": [],
+      "catalogModules": 7,
+      "maxPriceL1": 100,
+      "maxPriceMax": 600
+    }
+  ],
+  "types": [
+    {
+      "type": 0,
+      "nameKey": "CABIN",
+      "nameEn": "CABIN",
+      "nameFr": "CABINE",
+      "family": "Cabines",
+      "role": "Cabine de contrôle (1 contrôle) ; PV de coque ; la dernière cabine détruite = défaite.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 45,
+      "priceMax": 2910,
+      "priceMultiplier": 64.67,
+      "hpL1": 25,
+      "hpMax": 11390892,
+      "statsL1": {
+        "price": 45,
+        "HP": 25
+      },
+      "statsMax": {
+        "price": 2910,
+        "HP": 11390892
+      },
+      "growth": {
+        "price": 64.67,
+        "HP": 455635.68
+      },
+      "note": "Seule cabine présente sur le vaisseau de départ (create_default) ; absente de startingUnlocks et de AWARDS : aucune source d'achat ou de récompense pour une cabine supplémentaire."
+    },
+    {
+      "type": 1,
+      "nameKey": "CABIN_1",
+      "nameEn": "GATOR",
+      "nameFr": "GATOR",
+      "family": "Cabines",
+      "role": "Cabine premium : +1 contrôle ; cadence de tir −25 % par cabine (improve_firerate).",
+      "premium": true,
+      "startingUnlock": false,
+      "premiumUnlock": true,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [
+        5
+      ],
+      "premiumUsdByLevel": {
+        "5": 2.99
+      },
+      "priceL1": 5,
+      "priceMax": 323,
+      "priceMultiplier": 64.6,
+      "hpL1": 7,
+      "hpMax": 3189449,
+      "statsL1": {
+        "price": 5,
+        "HP": 7
+      },
+      "statsMax": {
+        "price": 323,
+        "HP": 3189449
+      },
+      "growth": {
+        "price": 64.6,
+        "HP": 455635.57
+      },
+      "effect": "+25 % cadence de tir par cabine (recharge −25 %)."
+    },
+    {
+      "type": 2,
+      "nameKey": "CABIN_2",
+      "nameEn": "BISON",
+      "nameFr": "BISON",
+      "family": "Cabines",
+      "role": "Cabine premium : +1 contrôle ; réduction des dégâts +25 % par cabine (plafond 75 %).",
+      "premium": true,
+      "startingUnlock": false,
+      "premiumUnlock": true,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [
+        5
+      ],
+      "premiumUsdByLevel": {
+        "5": 2.99
+      },
+      "priceL1": 5,
+      "priceMax": 323,
+      "priceMultiplier": 64.6,
+      "hpL1": 8,
+      "hpMax": 3645085,
+      "statsL1": {
+        "price": 5,
+        "HP": 8
+      },
+      "statsMax": {
+        "price": 323,
+        "HP": 3645085
+      },
+      "growth": {
+        "price": 64.6,
+        "HP": 455635.62
+      },
+      "effect": "Réduction des dégâts +25 % par cabine, plafonnée à 75 %."
+    },
+    {
+      "type": 3,
+      "nameKey": "CABIN_3",
+      "nameEn": "Cheetah",
+      "nameFr": "Guépard",
+      "family": "Cabines",
+      "role": "Cabine premium : +1 contrôle ; vitesse ×1,3 par cabine (ship_stats.gd).",
+      "premium": true,
+      "startingUnlock": false,
+      "premiumUnlock": true,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [
+        5
+      ],
+      "premiumUsdByLevel": {
+        "5": 2.99
+      },
+      "priceL1": 5,
+      "priceMax": 323,
+      "priceMultiplier": 64.6,
+      "hpL1": 6,
+      "hpMax": 2733814,
+      "statsL1": {
+        "price": 5,
+        "HP": 6
+      },
+      "statsMax": {
+        "price": 323,
+        "HP": 2733814
+      },
+      "growth": {
+        "price": 64.6,
+        "HP": 455635.67
+      },
+      "effect": "Vitesse du vaisseau ×1,3 par cabine."
+    },
+    {
+      "type": 5,
+      "nameKey": "FUEL",
+      "nameEn": "FUEL TANK",
+      "nameFr": "RÉSERVOIR",
+      "family": "Carburant",
+      "role": "Réservoir de carburant : unités de carburant et PV ; autonomie = carburant / 0,39 u/s.",
+      "premium": false,
+      "startingUnlock": true,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 0,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 3,
+      "priceMax": 194,
+      "priceMultiplier": 64.67,
+      "hpL1": 4,
+      "hpMax": 685,
+      "statsL1": {
+        "price": 3,
+        "fuel": 5,
+        "HP": 4
+      },
+      "statsMax": {
+        "price": 194,
+        "fuel": 13302,
+        "HP": 685
+      },
+      "growth": {
+        "price": 64.67,
+        "fuel": 2660.4,
+        "HP": 171.25
+      }
+    },
+    {
+      "type": 10,
+      "nameKey": "RIFFLE",
+      "nameEn": "RIFLE GUN",
+      "nameFr": "FUSIL",
+      "family": "Armes",
+      "role": "Arme à salves guidées, cible la plus proche ; très bon marché.",
+      "premium": false,
+      "startingUnlock": true,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": -2,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 3,
+      "priceMax": 194,
+      "priceMultiplier": 64.67,
+      "hpL1": 12,
+      "hpMax": 1458,
+      "statsL1": {
+        "price": 3,
+        "HP": 12,
+        "delay": 90,
+        "bulletsCount": 2,
+        "damage": 1,
+        "range": 135
+      },
+      "statsMax": {
+        "price": 194,
+        "HP": 1458,
+        "delay": 8,
+        "bulletsCount": 8,
+        "damage": 21,
+        "range": 225
+      },
+      "growth": {
+        "price": 64.67,
+        "HP": 121.5,
+        "delay": 0.09,
+        "bulletsCount": 4.0,
+        "damage": 21.0,
+        "range": 1.67
+      }
+    },
+    {
+      "type": 15,
+      "nameKey": "LASER",
+      "nameEn": "LASER",
+      "nameFr": "LASER",
+      "family": "Armes",
+      "role": "Arme laser : balles rapides puis faisceau chargé perforant aux niveaux 6-20.",
+      "premium": false,
+      "startingUnlock": true,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": -2,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 5,
+      "priceMax": 323,
+      "priceMultiplier": 64.6,
+      "hpL1": 5,
+      "hpMax": 55,
+      "statsL1": {
+        "price": 5,
+        "range": 210,
+        "damage": 1,
+        "delay": 90,
+        "HP": 5
+      },
+      "statsMax": {
+        "price": 323,
+        "range": 630,
+        "damage": 43,
+        "delay": 8,
+        "HP": 55
+      },
+      "growth": {
+        "price": 64.6,
+        "range": 3.0,
+        "damage": 43.0,
+        "delay": 0.09,
+        "HP": 11.0
+      }
+    },
+    {
+      "type": 20,
+      "nameKey": "SHIELD",
+      "nameEn": "SHIELD",
+      "nameFr": "BOUCLIER",
+      "family": "Défenses",
+      "role": "Bouclier : PV de bouclier et portée ; régénération ; synergie Bouclier en réseau (+15 %).",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": -2,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 5,
+      "priceMax": 323,
+      "priceMultiplier": 64.6,
+      "hpL1": 25,
+      "hpMax": 24690,
+      "statsL1": {
+        "price": 5,
+        "HP": 25,
+        "range": 40
+      },
+      "statsMax": {
+        "price": 323,
+        "HP": 24690,
+        "range": 200
+      },
+      "growth": {
+        "price": 64.6,
+        "HP": 987.6,
+        "range": 5.0
+      }
+    },
+    {
+      "type": 25,
+      "nameKey": "GRABBER",
+      "nameEn": "GRABBER",
+      "nameFr": "GRAPPIN",
+      "family": "Utilitaire",
+      "role": "Grappin collecteur : capacité, portée, PV ; délai fixe 30 images ; largue son butin s'il est détruit.",
+      "premium": false,
+      "startingUnlock": true,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 0,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 8,
+      "priceMax": 517,
+      "priceMultiplier": 64.62,
+      "hpL1": 5,
+      "hpMax": 5,
+      "hpRuntimeMax": 24,
+      "statsL1": {
+        "price": 8,
+        "capacity": 6,
+        "range": 90,
+        "HP": 5
+      },
+      "statsMax": {
+        "price": 517,
+        "capacity": 3890749,
+        "range": 1420,
+        "HP": 5
+      },
+      "growth": {
+        "price": 64.62,
+        "capacity": 648458.17,
+        "range": 15.78,
+        "HP": 1.0
+      }
+    },
+    {
+      "type": 30,
+      "nameKey": "ROCKET",
+      "nameEn": "ROCKET LAUNCHER",
+      "nameFr": "LANCE-ROQUETTES",
+      "family": "Armes",
+      "role": "Lance-roquettes : arme lourde mono-cible, cible le plus gros ennemi, 4 redirections, pas de dégâts de zone.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": -2,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 7,
+      "priceMax": 452,
+      "priceMultiplier": 64.57,
+      "hpL1": 5,
+      "hpMax": 607,
+      "hpRuntimeMax": 608,
+      "statsL1": {
+        "price": 7,
+        "damage": 6,
+        "HP": 5,
+        "range": 150,
+        "delay": 250
+      },
+      "statsMax": {
+        "price": 452,
+        "damage": 2040,
+        "HP": 607,
+        "range": 330,
+        "delay": 195
+      },
+      "growth": {
+        "price": 64.57,
+        "damage": 340.0,
+        "HP": 121.4,
+        "range": 2.2,
+        "delay": 0.78
+      }
+    },
+    {
+      "type": 35,
+      "nameKey": "ALIENGUN",
+      "nameEn": "ALIEN GUN",
+      "nameFr": "CANON ALIEN",
+      "family": "Armes",
+      "role": "Canon alien multi-balles ; déblocable dans les récompenses à partir du niveau 20.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 20,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 14,
+      "priceMax": 905,
+      "priceMultiplier": 64.64,
+      "hpL1": 10,
+      "hpMax": 612,
+      "statsL1": {
+        "price": 14,
+        "HP": 10,
+        "delay": 90,
+        "bulletsCount": 2,
+        "damage": 2,
+        "range": 180
+      },
+      "statsMax": {
+        "price": 905,
+        "HP": 612,
+        "delay": 8,
+        "bulletsCount": 9,
+        "damage": 122,
+        "range": 210
+      },
+      "growth": {
+        "price": 64.64,
+        "HP": 61.2,
+        "delay": 0.09,
+        "bulletsCount": 4.5,
+        "damage": 61.0,
+        "range": 1.17
+      }
+    },
+    {
+      "type": 36,
+      "nameKey": "PLASMA",
+      "nameEn": "PLASMAGUN",
+      "nameFr": "CANON PLASMA",
+      "family": "Armes",
+      "role": "Canon plasma premium : visible mais inaccessible sans IAP.",
+      "premium": true,
+      "startingUnlock": false,
+      "premiumUnlock": true,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [
+        1,
+        3,
+        5,
+        10
+      ],
+      "premiumUsdByLevel": {
+        "1": 0.99,
+        "3": 1.99,
+        "5": 2.99,
+        "10": 3.99
+      },
+      "priceL1": 14,
+      "priceMax": 905,
+      "priceMultiplier": 64.64,
+      "hpL1": 20,
+      "hpMax": 1224,
+      "hpRuntimeMax": 1230,
+      "statsL1": {
+        "price": 14,
+        "damage": 10,
+        "range": 220,
+        "HP": 20,
+        "delay": 70,
+        "bulletsCount": 2
+      },
+      "statsMax": {
+        "price": 905,
+        "damage": 612,
+        "range": 520,
+        "HP": 1224,
+        "delay": 30,
+        "bulletsCount": 4
+      },
+      "growth": {
+        "price": 64.64,
+        "damage": 61.2,
+        "range": 2.36,
+        "HP": 61.2,
+        "delay": 0.43,
+        "bulletsCount": 2.0
+      }
+    },
+    {
+      "type": 40,
+      "nameKey": "SHIELD2",
+      "nameEn": "PROTOSHIELD",
+      "nameFr": "PROTOBOUCLIER",
+      "family": "Défenses",
+      "role": "Protobouclier : second palier de bouclier, PV et portée supérieurs ; récompense à partir du niveau 40.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 40,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 90,
+      "priceMax": 5820,
+      "priceMultiplier": 64.67,
+      "hpL1": 600,
+      "hpMax": 810702,
+      "statsL1": {
+        "price": 90,
+        "HP": 600,
+        "range": 80
+      },
+      "statsMax": {
+        "price": 5820,
+        "HP": 810702,
+        "range": 230
+      },
+      "growth": {
+        "price": 64.67,
+        "HP": 1351.17,
+        "range": 2.88
+      }
+    },
+    {
+      "type": 50,
+      "nameKey": "CRAFTED",
+      "nameEn": "Homemade gun",
+      "nameFr": "Arme artisanale",
+      "family": "Armes",
+      "role": "Arme artisanale fabriquée à l'atelier : niveau = R+G+B−2, statistiques dérivées des cristaux R/G/B.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": true,
+      "button": false,
+      "maxLevel": 38,
+      "labMaxLevel": 20,
+      "awardMinLevel": null,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": null,
+      "priceMax": null,
+      "priceMultiplier": null,
+      "hpL1": null,
+      "hpMax": null,
+      "statsL1": null,
+      "statsMax": null,
+      "note": "Pas de niveaux fixes : niveau = R+G+B−2 (1..38), stats dérivées R/G/B ; plafond catalogue 38, atelier limité à l'affichage des niveaux 1-20.",
+      "craftedFormula": {
+        "level": "R + G + B - 2",
+        "damage": "R + 1",
+        "range": "95 + 25 * G",
+        "bulletsCount": "B",
+        "HP": "5 + 2 * (R + G + B)",
+        "price": "4 * (R + G + B)",
+        "delay": 90,
+        "engineersUsed": "R + G + B",
+        "bounds": {
+          "minEach": 1,
+          "maxTotal": 40,
+          "maxLevel": 38,
+          "damageMax": 39,
+          "rangeMax": 1045,
+          "bulletsMax": 38,
+          "hpMax": 85,
+          "priceMax": 160
+        },
+        "examples": [
+          {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "level": 1,
+            "price": 12,
+            "HP": 11,
+            "damage": 2,
+            "range": 120,
+            "bulletsCount": 1
+          },
+          {
+            "R": 14,
+            "G": 13,
+            "B": 13,
+            "level": 38,
+            "price": 160,
+            "HP": 85,
+            "damage": 15,
+            "range": 420,
+            "bulletsCount": 13
+          },
+          {
+            "R": 2,
+            "G": 3,
+            "B": 4,
+            "level": 7,
+            "price": 36,
+            "HP": 23,
+            "damage": 3,
+            "range": 170,
+            "bulletsCount": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": 55,
+      "nameKey": "NUKE",
+      "nameEn": "ATOMIC BOMB",
+      "nameFr": "BOMBE ATOMIQUE",
+      "family": "Modules spéciaux (bouton)",
+      "role": "Bombe atomique à bouton consommable : dégâts de zone ; 3 niveaux.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": true,
+      "maxLevel": 3,
+      "labMaxLevel": 3,
+      "awardMinLevel": 9,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "specialLevels": [
+        {
+          "level": 1,
+          "price": 100,
+          "HP": 20
+        },
+        {
+          "level": 2,
+          "price": 300,
+          "HP": 20
+        },
+        {
+          "level": 3,
+          "price": 600,
+          "HP": 20
+        }
+      ],
+      "priceL1": 100,
+      "priceMax": 600,
+      "priceMultiplier": 6.0,
+      "hpL1": 20,
+      "hpMax": 20,
+      "statsL1": {
+        "level": 1,
+        "price": 100,
+        "HP": 20
+      },
+      "statsMax": {
+        "level": 3,
+        "price": 600,
+        "HP": 20
+      },
+      "hpRuntimeL1": 20,
+      "hpRuntimeMax": 24,
+      "note": "Plancher de PV ModuleCatalog : 20 / 22 / 24 aux niveaux 1 / 2 / 3 (au lieu de 20/20/20 dans Data/modules.json)."
+    },
+    {
+      "type": 56,
+      "nameKey": "HEAL",
+      "nameEn": "REPAIR MODULE",
+      "nameFr": "MODULE DE RÉPARATION",
+      "family": "Modules spéciaux (bouton)",
+      "role": "Module de réparation à bouton : vague de soin ; 1 seul niveau.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": true,
+      "maxLevel": 1,
+      "labMaxLevel": 1,
+      "awardMinLevel": 11,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "specialLevels": [
+        {
+          "level": 1,
+          "price": 75,
+          "HP": 15
+        }
+      ],
+      "priceL1": 75,
+      "priceMax": 75,
+      "priceMultiplier": 1.0,
+      "hpL1": 15,
+      "hpMax": 15,
+      "statsL1": {
+        "level": 1,
+        "price": 75,
+        "HP": 15
+      },
+      "statsMax": {
+        "level": 1,
+        "price": 75,
+        "HP": 15
+      }
+    },
+    {
+      "type": 57,
+      "nameKey": "CALL",
+      "nameEn": "SUPPORT CALL",
+      "nameFr": "APPEL DE SOUTIEN",
+      "family": "Modules spéciaux (bouton)",
+      "role": "Appel de soutien à bouton : vaisseau support temporaire ; 3 niveaux.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": true,
+      "maxLevel": 3,
+      "labMaxLevel": 3,
+      "awardMinLevel": 7,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "specialLevels": [
+        {
+          "level": 1,
+          "price": 100,
+          "HP": 10
+        },
+        {
+          "level": 2,
+          "price": 300,
+          "HP": 20
+        },
+        {
+          "level": 3,
+          "price": 600,
+          "HP": 30
+        }
+      ],
+      "priceL1": 100,
+      "priceMax": 600,
+      "priceMultiplier": 6.0,
+      "hpL1": 10,
+      "hpMax": 30,
+      "statsL1": {
+        "level": 1,
+        "price": 100,
+        "HP": 10
+      },
+      "statsMax": {
+        "level": 3,
+        "price": 600,
+        "HP": 30
+      },
+      "hpRuntimeL1": 10,
+      "hpRuntimeMax": 30
+    },
+    {
+      "type": 60,
+      "nameKey": "RAILGUN",
+      "nameEn": "RAILGUN",
+      "nameFr": "RAILGUN",
+      "family": "Armes",
+      "role": "Railgun : trait perforant aligné, touche chaque cible alignée jusqu'à sa portée.",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 60,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 18,
+      "priceMax": 1164,
+      "priceMultiplier": 64.67,
+      "hpL1": 14,
+      "hpMax": 4760,
+      "statsL1": {
+        "price": 18,
+        "HP": 14,
+        "delay": 160,
+        "damage": 8,
+        "range": 260
+      },
+      "statsMax": {
+        "price": 1164,
+        "HP": 4760,
+        "delay": 50,
+        "damage": 972,
+        "range": 350
+      },
+      "growth": {
+        "price": 64.67,
+        "HP": 340.0,
+        "delay": 0.31,
+        "damage": 121.5,
+        "range": 1.35
+      }
+    },
+    {
+      "type": 61,
+      "nameKey": "SCATTER",
+      "nameEn": "SCATTER CANNON",
+      "nameFr": "CANON À PLOMB",
+      "family": "Armes",
+      "role": "Canon à plomb : éventail non guidé à courte portée (pellets).",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 80,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 16,
+      "priceMax": 1034,
+      "priceMultiplier": 64.62,
+      "hpL1": 10,
+      "hpMax": 862,
+      "statsL1": {
+        "price": 16,
+        "HP": 10,
+        "delay": 120,
+        "damage": 3,
+        "range": 110,
+        "pellets": 3
+      },
+      "statsMax": {
+        "price": 1034,
+        "HP": 862,
+        "delay": 8,
+        "damage": 65,
+        "range": 230,
+        "pellets": 4
+      },
+      "growth": {
+        "price": 64.62,
+        "HP": 86.2,
+        "delay": 0.07,
+        "damage": 21.67,
+        "range": 2.09,
+        "pellets": 1.33
+      }
+    },
+    {
+      "type": 62,
+      "nameKey": "TESLA",
+      "nameEn": "TESLA COIL",
+      "nameFr": "BOBINE TESLA",
+      "family": "Armes",
+      "role": "Bobine Tesla : éclair instantané en chaîne sans temps de vol (chain).",
+      "premium": false,
+      "startingUnlock": false,
+      "premiumUnlock": false,
+      "crafted": false,
+      "button": false,
+      "maxLevel": 20,
+      "labMaxLevel": 20,
+      "awardMinLevel": 100,
+      "premiumUnlockLevels": [],
+      "premiumUsdByLevel": {},
+      "priceL1": 20,
+      "priceMax": 1293,
+      "priceMultiplier": 64.65,
+      "hpL1": 12,
+      "hpMax": 1035,
+      "statsL1": {
+        "price": 20,
+        "HP": 12,
+        "delay": 110,
+        "damage": 4,
+        "range": 170,
+        "chain": 2
+      },
+      "statsMax": {
+        "price": 1293,
+        "HP": 1035,
+        "delay": 8,
+        "damage": 87,
+        "range": 290,
+        "chain": 3
+      },
+      "growth": {
+        "price": 64.65,
+        "HP": 86.25,
+        "delay": 0.07,
+        "damage": 21.75,
+        "range": 1.71,
+        "chain": 1.5
+      }
+    }
+  ],
+  "special": {
+    "crafted": {
+      "type": 50,
+      "nameKey": "CRAFTED",
+      "nameFr": "Arme artisanale",
+      "maxLevel": 38,
+      "labLevelsShown": 20,
+      "formula": {
+        "level": "R + G + B - 2",
+        "damage": "R + 1",
+        "range": "95 + 25 * G",
+        "bulletsCount": "B",
+        "HP": "5 + 2 * (R + G + B)",
+        "price": "4 * (R + G + B)",
+        "delay": 90,
+        "engineersUsed": "R + G + B",
+        "bounds": {
+          "minEach": 1,
+          "maxTotal": 40,
+          "maxLevel": 38,
+          "damageMax": 39,
+          "rangeMax": 1045,
+          "bulletsMax": 38,
+          "hpMax": 85,
+          "priceMax": 160
+        },
+        "examples": [
+          {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "level": 1,
+            "price": 12,
+            "HP": 11,
+            "damage": 2,
+            "range": 120,
+            "bulletsCount": 1
+          },
+          {
+            "R": 14,
+            "G": 13,
+            "B": 13,
+            "level": 38,
+            "price": 160,
+            "HP": 85,
+            "damage": 15,
+            "range": 420,
+            "bulletsCount": 13
+          },
+          {
+            "R": 2,
+            "G": 3,
+            "B": 4,
+            "level": 7,
+            "price": 36,
+            "HP": 23,
+            "damage": 3,
+            "range": 170,
+            "bulletsCount": 4
+          }
+        ]
+      },
+      "note": "Data/ship_modules.json n'a pas de niveaux pour 50 : les statistiques viennent de R/G/B via ModuleCatalog._crafted_stats_clean ; la table docs/MODULE-TABLE.md ne détaille pas ses 38 niveaux."
+    },
+    "nuke": {
+      "type": 55,
+      "nameKey": "NUKE",
+      "maxLevel": 3,
+      "levels": [
+        {
+          "level": 1,
+          "price": 100,
+          "HP": 20
+        },
+        {
+          "level": 2,
+          "price": 300,
+          "HP": 20
+        },
+        {
+          "level": 3,
+          "price": 600,
+          "HP": 20
+        }
+      ],
+      "hpRuntime": [
+        20,
+        22,
+        24
+      ],
+      "awardMinLevel": 9,
+      "button": true
+    },
+    "heal": {
+      "type": 56,
+      "nameKey": "HEAL",
+      "maxLevel": 1,
+      "levels": [
+        {
+          "level": 1,
+          "price": 75,
+          "HP": 15
+        }
+      ],
+      "awardMinLevel": 11,
+      "button": true
+    },
+    "call": {
+      "type": 57,
+      "nameKey": "CALL",
+      "maxLevel": 3,
+      "levels": [
+        {
+          "level": 1,
+          "price": 100,
+          "HP": 10
+        },
+        {
+          "level": 2,
+          "price": 300,
+          "HP": 20
+        },
+        {
+          "level": 3,
+          "price": 600,
+          "HP": 30
+        }
+      ],
+      "awardMinLevel": 7,
+      "button": true
+    }
+  },
+  "synergies": [
+    {
+      "id": "focused_fire",
+      "nameFr": "Feu concentré",
+      "effect": "Deux armes du même type adjacentes : +10 % dégâts et −10 % délai pour chacune ; espacement des balles 9 images.",
+      "scope": "armes (10,15,30,35,36,50,60,61,62)"
+    },
+    {
+      "id": "reactor_link",
+      "nameFr": "Liaison réacteur",
+      "effect": "Une arme adjacente à un réservoir (type 5) : +15 % portée.",
+      "scope": "armes + FUEL"
+    },
+    {
+      "id": "shield_net",
+      "nameFr": "Bouclier en réseau",
+      "effect": "Deux modules de bouclier (20 ou 40) adjacents : +15 % PV de bouclier pour les deux.",
+      "scope": "boucliers"
+    }
+  ],
+  "anomalies": [
+    {
+      "id": "A1",
+      "title": "Modules premium visibles mais inaccessibles",
+      "detail": "Les types 1, 2, 3 (CABIN_1/2/3) et 36 (PLASMA) figurent dans premiumUnlocks et starting_unlocked() mais aucun IAP n'existe : buy_module() les refuse et aucun n'est ajouté au stock. Écart documenté (COMPARAISON §5.3) ; ce n'est pas un bug de données."
+    },
+    {
+      "id": "A2",
+      "title": "CABINE (0) sans source de réapprovisionnement",
+      "detail": "Le type 0 n'est ni dans startingUnlocks ni dans premiumUnlocks ni dans AWARDS (ProgressRules). Une seule cabine existe, posée sur le vaisseau par create_default ; la boutique ne liste que state.unlocked_modules, donc aucune cabine supplémentaire n'est achetable ni proposée en récompense."
+    },
+    {
+      "id": "A3",
+      "title": "Table MODULE-TABLE incomplète pour 50/55/56/57",
+      "detail": "docs/MODULE-TABLE.md s'arrête à « _Module spécial : prix/PV définis par Module.updateView()_ » pour CRAFTED, NUKE, HEAL et CALL, alors que les valeurs réelles sont calculées dans ModuleCatalog.stats_for (55 : 100/300/600 PV 20 ; 56 : 75 PV 15 ; 57 : 100/300/600 PV 10×niveau) et présentes dans la matrice d'équilibrage."
+    },
+    {
+      "id": "A4",
+      "title": "Modules spéciaux absents des niveaux JSON",
+      "detail": "Data/ship_modules.json laisse levels={} pour 50, 55, 56 et 57 : leurs stats sont codées en dur dans ModuleCatalog.stats_for et absentes de docs/module_stats.json (stats vides). Risque de double source (JSON + GDScript) lors d'un rééquilibrage."
+    },
+    {
+      "id": "A5",
+      "title": "Type 50 : plafond 38 mais atelier limité à 20",
+      "detail": "ModuleCatalog.MAX_LEVELS[50]=38 et CraftRoom acceptent R+G+B−2 jusqu'à 38 (40 ingénieurs max), tandis que ModuleLabData montre 20 niveaux (limite d'affichage documentée) et que la table MODULE-TABLE n'énumère pas les 38 niveaux."
+    },
+    {
+      "id": "A6",
+      "title": "Plancher de PV runtime différent des données publiées",
+      "detail": "ModuleCatalog._with_hp_progression ajoute au moins 10 % du HP de base par niveau. 87 niveaux de 12 types ont un HP runtime supérieur à Data/ship_modules.json / docs/MODULE-TABLE (ex. GRABBER niv. 20 : 5 → 24 ; SHIELD niv. 2 : 25 → 28 ; SHIELD2 niv. 2 : 600 → 660 ; PLASMA niv. 20 : 1224 → 1230 ; ROCKET niv. 20 : 607 → 608). La matrice d'équilibrage et ShipStats appliquent ce plancher ; les tableaux de modules ne l'indiquent pas."
+    },
+    {
+      "id": "A7",
+      "title": "Plancher de PV appliqué aussi à NUKE",
+      "detail": "Data/modules.json annonce HP 20 fixe pour NUKE (55) aux 3 niveaux ; ModuleCatalog.stats_for passe aussi les modules spéciaux dans _with_hp_progression, soit HP 20/22/24 effectifs aux niveaux 1/2/3. HEAL (56) et CALL (57) ne sont pas affectés (niveau 1, ou paliers 10/20/30)."
+    },
+    {
+      "id": "A8",
+      "title": "Variante A/B non confirmée sur appareil",
+      "detail": "11 types sur 16 ont des statistiques différentes entre les variantes A et B (dès le niveau 2 pour FUEL, RIFFLE, LASER, ROCKET, ALIENGUN, PLASMA, RAILGUN, TESLA ; niveau 2 ou 3 pour SHIELD, SHIELD2, SCATTER). Le catalogue utilise la variante B, marquée calculated=true avec warning : valeurs calculées, pas observées ni validées sur appareil."
+    },
+    {
+      "id": "A9",
+      "title": "Contrats premium listés mais non ajoutés au stock",
+      "detail": "ProgressRules.starting_unlocked() inclut [1,5],[2,5],[3,5],[36,1],[36,3],[36,5],[36,10] pour rendre les modules visibles en boutique ; ils gonflent state.unlocked_modules (et donc l'affichage « débloqué ») sans module possédé. Les prix IAP existent seulement en documentation (PLASMA 0,99/1,99/2,99/3,99 $ ; cabines 5 à 2,99 $)."
+    },
+    {
+      "id": "A10",
+      "title": "CABIN_3 : rôle moteur peu documenté",
+      "detail": "ShipStats et ShipController appliquent vitesse ×1,3 par CABIN_3 (type 3), alors que GAMEPLAY_SYSTEMS.md ne mentionne pour CABIN_3 que « Module premium, non acheté en cristaux » (la ligne complète figure dans COMPARAISON § rôles : cadence +25 %, dégâts −25 %, vitesse ×1,3)."
+    }
+  ]
+}

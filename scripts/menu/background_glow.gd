@@ -23,8 +23,8 @@ const TEXTURE_SIZE := 256
 ## Halos par défaut de `mainMenu` : centre en fractions de la largeur et de la
 ## hauteur, rayon en fraction de la hauteur, opacité maximale très basse.
 const MAIN_MENU_GLOWS := [
-	{"center": Vector2(0.24, 0.55), "radius": 0.62, "color": Color(1.0, 0.62, 0.30), "alpha": 0.11, "speed": 0.42},
-	{"center": Vector2(0.58, 0.46), "radius": 0.26, "color": Color(1.0, 0.82, 0.62), "alpha": 0.05, "speed": 0.31},
+	{"center": Vector2(0.806, 0.166), "radius": 0.27, "color": Color("ffac56"), "alpha": 0.16, "speed": 0.55},
+	{"center": Vector2(0.511, 0.56), "radius": 0.2, "color": Color("36e7ff"), "alpha": 0.19, "speed": 1.2},
 ]
 
 static var _texture_cache: GradientTexture2D = null

@@ -533,10 +533,10 @@ def check_presets(errors: list[str]) -> list[str]:
             )
     expected_paths = {
         0: "./build/windows/GalaxySiege3.exe",
-        1: "./build/android/GalaxySiegeReborn-0.10.0.apk",
-        2: "./build/android/GalaxySiegeReborn-0.10.0.aab",
+        1: "./build/android/GalaxySiegeReborn-0.10.1.apk",
+        2: "./build/android/GalaxySiegeReborn-0.10.1.aab",
         3: "./GalaxySiege3.exe",
-        4: "./build/android/GalaxySiegeReborn-0.10.0-release.aab",
+        4: "./build/android/GalaxySiegeReborn-0.10.1-release.aab",
     }
     actual_paths: dict[int, str] = {}
     for index, expected in expected_paths.items():
@@ -717,7 +717,7 @@ def check_android(errors: list[str]) -> None:
             f"package/name=\"Galaxy Siege: Reborn\" ({label_count} trouvé(s))"
         )
     release_artifacts = (
-        ("build/android/GalaxySiegeReborn-0.10.0-release.aab", "AAB release Reborn"),
+        ("build/android/GalaxySiegeReborn-0.10.1-release.aab", "AAB release Reborn"),
         ("build/android/GalaxySiegeReborn-0.10.0-release.apk", "APK release Reborn"),
         ("build/android/GalaxySiege3-0.10.0-release.aab", "AAB release précédent"),
         ("build/android/GalaxySiege3-0.10.0-release.apk", "APK release précédent"),
@@ -743,7 +743,7 @@ def check_android(errors: list[str]) -> None:
                 errors.append(
                     f"{label}: taille de l'{release_label} non alignée ({size_text} o)"
                 )
-    reborn_aab = ROOT / "build/android/GalaxySiegeReborn-0.10.0-release.aab"
+    reborn_aab = ROOT / "build/android/GalaxySiegeReborn-0.10.1-release.aab"
     if reborn_aab.is_file():
         version_code = parse_preset_option(4, "version/code")
         if not re.fullmatch(r"\d+", version_code):
@@ -857,8 +857,8 @@ def check_android(errors: list[str]) -> None:
         apk_script_text = apk_script.read_text(encoding="utf-8")
         for needle in (
             "bundletool",
-            "GalaxySiegeReborn-0.10.0-release.aab",
-            "GalaxySiegeReborn-0.10.0-release.apk",
+            "GalaxySiegeReborn-0.10.1-release.aab",
+            "GalaxySiegeReborn-0.10.1-release.apk",
             "galaxysiegereborn.apk",
         ):
             if needle not in apk_script_text:

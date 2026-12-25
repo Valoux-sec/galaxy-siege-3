@@ -274,6 +274,15 @@ func _build_pause_layer() -> void:
 	_pause_layer.add_child(dim)
 
 	_pause_panel = PanelContainer.new()
+	_pause_panel.theme = UX_THEME.build()
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("08172bf9")
+	panel_style.border_color = Color("4588ab")
+	panel_style.set_border_width_all(1)
+	panel_style.border_width_top = 3
+	panel_style.shadow_color = Color("00050e99")
+	panel_style.shadow_size = 12
+	_pause_panel.add_theme_stylebox_override("panel", panel_style)
 	_pause_panel.position = Vector2(110, 40)
 	_pause_panel.size = Vector2(600, 400)
 	_pause_layer.add_child(_pause_panel)
@@ -290,18 +299,21 @@ func _build_pause_layer() -> void:
 	actions.add_theme_constant_override("separation", 10)
 	box.add_child(actions)
 	_pause_resume = Button.new()
-	_pause_resume.theme = UX_THEME.build()
+	UX_THEME.apply_primary(_pause_resume)
+	_pause_resume.add_theme_font_size_override("font_size", 12)
 	_pause_resume.focus_mode = Control.FOCUS_ALL
 	_pause_resume.custom_minimum_size = Vector2(220, 34)
 	_pause_resume.pressed.connect(_set_paused.bind(false))
 	actions.add_child(_pause_resume)
 	_pause_quit = Button.new()
 	_pause_quit.theme = UX_THEME.build()
+	_pause_quit.add_theme_font_size_override("font_size", 12)
 	_pause_quit.focus_mode = Control.FOCUS_ALL
 	_pause_quit.custom_minimum_size = Vector2(220, 34)
 	_pause_quit.pressed.connect(_return_to_hangar)
 	actions.add_child(_pause_quit)
 	_pause_touch_section = Label.new()
+	_pause_touch_section.add_theme_color_override("font_color", Color("6fe4ff"))
 	_pause_touch_section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pause_touch_section.add_theme_font_size_override("font_size", 12)
 	box.add_child(_pause_touch_section)

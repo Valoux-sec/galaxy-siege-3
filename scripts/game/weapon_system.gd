@@ -210,10 +210,13 @@ func _emit_shot(module: GameShipModule, event: Dictionary) -> void:
 	if module.type_id == 30 or projectiles == null or module.gun == null:
 		return
 	var gun := module.gun
-	projectiles.effects.append(GameEffect.create_shot_muzzle(module.type_id,
+	var flash := GameEffect.create_shot_muzzle(module.type_id,
 		gun.muzzle_position(), gun.flash_position(),
 		float(event.get("angle", 0.0)), int(event.get("damage", 1)),
-		int(event.get("muzzleFrame", event.get("bulletType", 0)))))
+		int(event.get("muzzleFrame", event.get("bulletType", 0))))
+	flash.shot_family = module.type_id
+	flash.shot_level = module.level
+	projectiles.effects.append(flash)
 
 
 func _find_target(module: GameShipModule) -> CombatTarget:

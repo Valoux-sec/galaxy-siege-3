@@ -587,24 +587,17 @@ func reset_settings() -> void:
 
 
 func apply_settings(data: Dictionary) -> void:
-	music_volume = clampf(float(data.get("MUSVOL", 1.0)), 0.0, 1.0)
-	fx_volume = clampf(float(data.get("FXVOL", 1.0)), 0.0, 1.0)
-	music_enabled = bool(data.get("MUSENABLED", true))
-	fx_enabled = bool(data.get("FXENABLED", true))
+	music_volume = clampf(App.saved_number(data.get("MUSVOL"), 1.0), 0.0, 1.0)
+	fx_volume = clampf(App.saved_number(data.get("FXVOL"), 1.0), 0.0, 1.0)
+	music_enabled = App.saved_flag(data.get("MUSENABLED"), true)
+	fx_enabled = App.saved_flag(data.get("FXENABLED"), true)
 	_apply_volume_buses()
 	_update_music_settings_pause()
 
 
 func _load_settings() -> void:
-	var loaded: Dictionary = {}
-	if FileAccess.file_exists(_settings_path):
-		var file := FileAccess.open(_settings_path, FileAccess.READ)
-		if file != null:
-			var parsed = JSON.parse_string(file.get_as_text())
-			file.close()
-			if typeof(parsed) == TYPE_DICTIONARY:
-				loaded = parsed as Dictionary
-	apply_settings(loaded)
+	var settings: Variant = App.read_preferences(_settings_path)
+	apply_settings(settings if settings is Dictionary else {})
 
 
 func _save_settings() -> void:

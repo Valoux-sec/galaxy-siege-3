@@ -17,7 +17,10 @@ var settings_path := SETTINGS_PATH
 
 
 func _ready() -> void:
-	_apply(startup_language(OS.get_locale(), App.test_mode or App.fixed_language), false)
+	var selected := startup_language(OS.get_locale(), App.test_mode or App.fixed_language)
+	if (App.render_screens or not App.capture_ui.is_empty()) and SUPPORTED.has(App.capture_language):
+		selected = App.capture_language
+	_apply(selected, false)
 
 
 func startup_language(locale: String = "", fixed: bool = false) -> String:
@@ -31,13 +34,7 @@ func startup_language(locale: String = "", fixed: bool = false) -> String:
 
 func read_stored_language(path: String = "") -> String:
 	var target := path if not path.is_empty() else settings_path
-	if target.is_empty() or not FileAccess.file_exists(target):
-		return ""
-	var file := FileAccess.open(target, FileAccess.READ)
-	if file == null:
-		return ""
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
+	var parsed: Variant = App.read_preferences(target)
 	if typeof(parsed) == TYPE_DICTIONARY:
 		return str((parsed as Dictionary).get("language", ""))
 	return ""

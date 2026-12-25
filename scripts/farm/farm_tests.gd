@@ -90,7 +90,7 @@ func _run() -> void:
 	print("FARM_REPORT " + JSON.stringify(report))
 	Audio.stop_music(false)
 	Audio.stop_all_sfx()
-	await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if _failures == 0 else 1)
 
 
@@ -620,8 +620,8 @@ func _test_farm_alerts() -> void:
 		anchor.y >= 100.0 and anchor.y <= 130.0, str(anchor))
 	var right_anchor := FARM_ALERTS.alert_anchor("right", alerts["right"],
 		Vector2(820, 480), 120.0)
-	_check("bandeau droit au-dessus de la jauge",
-		right_anchor.y < 140.0, str(right_anchor))
+	_check("bandeau droit aligné sur la menace",
+		is_equal_approx(right_anchor.y, 120.0), str(right_anchor))
 	var bottom_anchor := FARM_ALERTS.alert_anchor("bottom", alerts["bottom"],
 		Vector2(820, 480), 120.0)
 	var back := HUD_GEOMETRY.back_rect()
@@ -1029,6 +1029,7 @@ func _test_portal() -> void:
 		screen = packed.instantiate() as Control
 	else:
 		screen = FARM_SCREEN.new()
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(App.STAGE_SIZE)
 	add_child(screen)
 	screen.call("setup", {"renderMode": true, "state": state, "dailyDate": "2026-12-19"})

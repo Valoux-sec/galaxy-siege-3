@@ -29,77 +29,14 @@ const LAYOUT_NODES := {
 }
 
 
-## Libellé : centré sur une boîte plus large que la zone cliquable.
-const LABEL_MARGIN_X := -24.0
-const LABEL_MARGIN_Y := -15.0
-const LABEL_WIDTH_PAD := 48.0
-const LABEL_SIZE := 10
-const LABEL_COLOR_HOVERED := Color(0.86, 0.94, 1.0, 0.98)
-const LABEL_COLOR_IDLE := Color(0.86, 0.94, 1.0, 0.78)
-## Libellé du bouton principal, dans l'or du titre.
-const CONTINUE_LABEL_COLOR_IDLE := Color(1.0, 0.86, 0.55, 0.92)
-const CONTINUE_LABEL_COLOR_HOVERED := Color(1.0, 0.94, 0.78, 1.0)
-
-## Panneaux des boutons redessinés (les anciens boutons rouges de la scène
-## sont masqués) : coins vifs, fond sombre translucide, liseré d'accent en
-## haut, bordure et icône vectorielle.
-const BUTTON_SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.35)
-const BUTTON_SHADOW_OFFSET := Vector2(0.0, 2.0)
-const BUTTON_FILL_COLOR := Color(0.04, 0.07, 0.11, 0.88)
-const BUTTON_FILL_HOVERED := Color(0.07, 0.11, 0.16, 0.94)
-const BUTTON_BORDER_COLOR := Color(0.4, 0.82, 0.7, 0.58)
-const BUTTON_BORDER_COLOR_HOVERED := Color(0.4, 0.92, 0.78, 0.98)
-const BUTTON_BORDER_WIDTH := 1.5
-const BUTTON_ACCENT_HEIGHT := 2.0
-const BUTTON_ACCENT_INSET := 2.0
-const ICON_COLOR_IDLE := Color(0.86, 0.94, 1.0, 0.86)
-const ICON_COLOR_HOVERED := Color(0.95, 0.99, 1.0, 1.0)
-## Bouton principal Continuer : accent or, comme le titre.
-const CONTINUE_ACCENT_COLOR := Color(0.99, 0.77, 0.3, 0.92)
-const CONTINUE_BORDER_COLOR_HOVERED := Color(1.0, 0.88, 0.55, 1.0)
-## Tailles des icônes vectorielles des trois boutons redessinés.
-const PLAY_ICON_SIZE := 24.0
-const TROPHY_ICON_SIZE := 12.0
-const SETTINGS_ICON_RADIUS := 13.0
-## Bouton Records : même panneau, petite icône de liste à gauche et libellé
-## centré (11 px).
-const RECORDS_LABEL_SIZE := 11
-const RECORDS_ICON_OFFSET_X := 20.0
-const RECORDS_LABEL_OFFSET_X := 24.0
-const RECORDS_LABEL_RIGHT_PAD := 28.0
-
-## Cadre carré à coins vifs autour du bouton sélectionné (survol, clavier
-## ou joypad), dessiné à FOCUS_MARGIN du rectangle du bouton, dans la teinte
-## d'accent du bouton.
-const FOCUS_MARGIN := 4.0
-const FOCUS_WIDTH := 2.0
-
-## Ligne de niveau : « Niveau <courant> / <final> ».
-const LEVEL_POSITION := Vector2(36, 448)
-const LEVEL_WIDTH := 300.0
-const LEVEL_SIZE := 11
-const LEVEL_COLOR := Color(0.72, 0.84, 0.94, 0.82)
-
-## Titre de l'accueil, en haut de l'écran.
-## Le logo bitmap « GALAXY SIEGE 3 » de l'APK (animation 169 de `mainMenu`)
-## est masqué par `main_menu_screen.gd` : ce texte le remplace. Il est écrit en
-## TTF, donc il suit la langue et la charte du projet, et changer le nom du jeu
-## ne demande plus de redessiner un bitmap.
-## `draw_string` prend x/y comme coin HAUT-GAUCHE de la boîte de texte : avec
-## `HORIZONTAL_ALIGNMENT_CENTER`, centrer sur 470 px (milieu du stage) demande
-## x = 470 - largeur / 2. Une largeur de 800 avec x = 70 centre donc le titre
-## au milieu de l'écran en laissant 10 px de marge de chaque côté.
+## Le panneau de commandes et le titre partagent le même axe.
+const ORBIT_PATH := "res://assets/sprites/reborn_orbit.png"
 const LOGO_TEXT := "Galaxy Siege: Reborn"
-const LOGO_POSITION := Vector2(70, 96)
-## Le scène fait 820 px de large : la boîte doit couvrir tout le titre, sinon
-## `draw_string` le tronque (c'est ce qui coupait « : Reborn »).
-const LOGO_WIDTH := 800.0
-const LOGO_SIZE := 44
-const LOGO_COLOR := Color(0.99, 0.74, 0.26, 1.0)
-## Ombre portée : elle donne de la densité sur le fond clair sans durcir le
-## contour comme le ferait un liseré épais.
-const LOGO_SHADOW_COLOR := Color(0.16, 0.08, 0.03, 0.85)
-const LOGO_SHADOW_OFFSET := Vector2(3, 3)
+const LOGO_SHADOW_COLOR := Color("071229")
+const RECORDS_LABEL_SIZE := 10
+const FOCUS_MARGIN := 3.0
+const FOCUS_WIDTH := 1.6
+
 
 ## Animations de `mainMenu` masquées par l'écran et l'aperçu éditeur.
 ## 168 : fond spatial d'origine (`BG_mainMenu`) ; 169 : logo bitmap

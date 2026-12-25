@@ -82,7 +82,13 @@ ORIGINAL_HD_PREFIXES = (
     "assets/sprites/hd/DefineSprite_706_Tiles_s3/",
     "assets/sprites/hd/DefineSprite_724_Tiles_s4/",
 )
-ORIGINAL_HD_FILES = {
+# Fichiers produits par tools/build_module_plates.gd seulement.
+GENERATED_PLATES = {
+    f"assets/sprites/hd/{family}_l{level}/1.png"
+    for family in ("cabin1", "cabin2", "cabin3", "gun50")
+    for level in range(1, 21)
+}
+ORIGINAL_HD_FILES = GENERATED_PLATES | {
     "assets/sprites/hd/fonddujeu_hd.webp",
     "assets/sprites/hd/backgroundhangar_hd.webp",
     "assets/sprites/hd/manifest.json",
@@ -93,10 +99,10 @@ ORIGINAL_HD_FILES = {
 LEGACY_DATA: tuple[str, ...] = ()
 EXPECTED_TARGETS = {
     0: "./build/windows/GalaxySiege3.exe",
-    1: "./build/android/GalaxySiegeReborn-0.10.0.apk",
-    2: "./build/android/GalaxySiegeReborn-0.10.0.aab",
+    1: "./build/android/GalaxySiegeReborn-0.10.1.apk",
+    2: "./build/android/GalaxySiegeReborn-0.10.1.aab",
     3: "./GalaxySiege3.exe",
-    4: "./build/android/GalaxySiegeReborn-0.10.0-release.aab",
+    4: "./build/android/GalaxySiegeReborn-0.10.1-release.aab",
 }
 
 
@@ -194,6 +200,9 @@ def asset_category(relative: str) -> str:
     # Originaux : sprites top-level (fichier directement dans assets/sprites/),
     # kit de calques des tourelles, icônes de l'application.
     if relative.startswith("assets/sprites/") and relative.count("/") == 2:
+        return "original"
+    # Sorties des générateurs originaux build_equipment et build_terrain.
+    if re.fullmatch(r"assets/sprites/(equipment/(unit_[0-9]{2}\.png|sparks\.png|points\.json)|terrain/strata_[0-3]\.png)", relative):
         return "original"
     if relative.startswith("assets/sprites/turrets/"):
         return "original"

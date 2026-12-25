@@ -1,0 +1,200 @@
+{
+  "schema": "analyse-graphique.ressources/1",
+  "generated": "2026-12-24",
+  "sources": [
+    "docs/asset-weight-report.json",
+    "docs/APP-WEIGHT-REPORT.md",
+    "docs/ASSET_LICENSE_AUDIT.md",
+    "docs/ASSET-INVENTORY.md",
+    "Data/*.json",
+    "assets/",
+    "build/README.txt"
+  ],
+  "method": "Chiffres de docs/asset-weight-report.json vérifiés et recomptés sur assets/ (hors .import) le 24 décembre 2026.",
+  "summary": {
+    "assets": {
+      "files": 1193,
+      "bytes": 194425898,
+      "MiB": 185.4
+    },
+    "textures": {
+      "pngFiles": 1118,
+      "pngBytes": 176984801,
+      "pngPixels": 300553600,
+      "decodedRgbaBytes": 1202214400,
+      "webpFiles": 2,
+      "webpBytes": 3636912
+    },
+    "sprites": {
+      "directory": "assets/sprites/",
+      "files": 1121,
+      "bytes": 180505433,
+      "pngFiles": 1114,
+      "note": "Inclut 2 WebP, 4 manifestes JSON et 1 README.md."
+    },
+    "sounds": {
+      "files": 65,
+      "bytes": 13440220,
+      "effects": 47,
+      "music": 18,
+      "license": "CC0 1.0",
+      "note": "47 effets Kenney Sci-Fi Sounds + 18 musiques OpenGameArt."
+    },
+    "gameJson": {
+      "root": {
+        "files": 18,
+        "bytes": 650607
+      },
+      "ui": {
+        "files": 11,
+        "bytes": 5626
+      },
+      "totalFiles": 29,
+      "totalBytes": 656233,
+      "note": "18 JSON racine dans Data/ + 11 JSON dans Data/ui/ ; hors assets (4 manifestes JSON, 176477 o)."
+    },
+    "duplicates": {
+      "groups": 19,
+      "files": 55,
+      "wastedBytes": 493638,
+      "wastedKiB": 482.1
+    },
+    "unreferencedCandidates": {
+      "count": 60,
+      "bytes": 1704919
+    },
+    "dynamicReferencesResolved": {
+      "count": 87,
+      "bytes": 78012020
+    },
+    "developmentOnlyBytes": {
+      "docs": 146966443,
+      "tools": 306933281,
+      "build": 3380153594,
+      "android": 1766338465,
+      "apk-work": 163243675,
+      "apk2-work": 201714451,
+      "third_party": 103462779,
+      "archive": 76646,
+      "totalBytes": 6068889334,
+      "totalGiB": 5.65
+    },
+    "currentBinary": {
+      "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
+      "bytes": 160714551,
+      "MiB": 153.3,
+      "sha256": "322ec5fa78bfccb5c100987a38db7ac8db90705b098f084847a48585e03b1318",
+      "version": "0.10.0",
+      "versionCode": 1010
+    }
+  },
+  "extensions": [
+    { "ext": ".png", "files": 1118, "bytes": 176984801, "sharePct": 91.03 },
+    { "ext": ".mp3", "files": 65, "bytes": 13440220, "sharePct": 6.91 },
+    { "ext": ".webp", "files": 2, "bytes": 3636912, "sharePct": 1.87 },
+    { "ext": ".json", "files": 4, "bytes": 176477, "sharePct": 0.09 },
+    { "ext": ".ico", "files": 1, "bytes": 116206, "sharePct": 0.06 },
+    { "ext": ".ttf", "files": 1, "bytes": 65580, "sharePct": 0.03 },
+    { "ext": ".txt", "files": 1, "bytes": 4492, "sharePct": 0.0 },
+    { "ext": ".md", "files": 1, "bytes": 1210, "sharePct": 0.0 }
+  ],
+  "directories": [
+    { "path": "assets/sprites/ (racine)", "files": 141, "bytes": 150664489, "sharePct": 77.49, "note": "Grandes planètes, nébuleuses, modules, niveaux de carburant, aimants, boucliers." },
+    { "path": "assets/sprites/hd/", "files": 379, "bytes": 19174382, "sharePct": 9.86, "note": "359 PNG hérités + 20 fichiers originaux (planètes, tuiles, décors, 2 WebP, 2 manifestes)." },
+    { "path": "assets/audio/", "files": 65, "bytes": 13440220, "sharePct": 6.91, "note": "65 MP3 CC0 (47 effets + 18 musiques)." },
+    { "path": "assets/sprites/vfx/", "files": 6, "bytes": 6420592, "sharePct": 3.3, "note": "Dérivés du pack VFX CC0 CodeManu + README." },
+    { "path": "assets/sprites/turrets/", "files": 68, "bytes": 1798320, "sharePct": 0.92, "note": "Kit de tourelles original + manifeste." },
+    { "path": "assets/sprites/decompiled/", "files": 473, "bytes": 1715988, "sharePct": 0.88, "note": "463 PNG hérités + 10 fichiers originaux." },
+    { "path": "assets/sprites/hd_buttons/", "files": 54, "bytes": 731662, "sharePct": 0.38, "note": "53 boutons HD originaux + manifeste." },
+    { "path": "assets/icons/", "files": 5, "bytes": 410173, "sharePct": 0.21, "note": "Icônes d'application (4 PNG + 1 ICO)." },
+    { "path": "assets/fonts/", "files": 2, "bytes": 70072, "sharePct": 0.04, "note": "Days One TTF (OFL) + texte de licence." }
+  ],
+  "topFiles": [
+    { "rank": 1, "path": "assets/sprites/Nebula Aqua-Pink.png", "bytes": 7277229, "MiB": 6.9, "width": 4096, "height": 4096 },
+    { "rank": 2, "path": "assets/sprites/Nebula Blue.png", "bytes": 6399914, "MiB": 6.1, "width": 4096, "height": 4096 },
+    { "rank": 3, "path": "assets/sprites/cockpit.png", "bytes": 6305155, "MiB": 6.0, "width": 1243, "height": 1265 },
+    { "rank": 4, "path": "assets/sprites/Nebula Red.png", "bytes": 6289959, "MiB": 6.0, "width": 4096, "height": 4096 },
+    { "rank": 5, "path": "assets/sprites/dead.png", "bytes": 5271028, "MiB": 5.0, "width": 1164, "height": 1130 },
+    { "rank": 6, "path": "assets/sprites/fuellevel1.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 7, "path": "assets/sprites/fuellevel10.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 8, "path": "assets/sprites/fuellevel2.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 9, "path": "assets/sprites/fuellevel3.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 10, "path": "assets/sprites/fuellevel4.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 11, "path": "assets/sprites/fuellevel5.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 12, "path": "assets/sprites/fuellevel6.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 13, "path": "assets/sprites/fuellevel7.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 14, "path": "assets/sprites/fuellevel8.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 },
+    { "rank": 15, "path": "assets/sprites/fuellevel9.png", "bytes": 4202311, "MiB": 4.0, "width": 1024, "height": 1024 }
+  ],
+  "heavyGroups": [
+    { "label": "10 fuellevel1..10.png", "files": 10, "bytes": 42023110, "sharePct": 21.61 },
+    { "label": "Top 15 du rapport", "files": 15, "bytes": 73566395, "sharePct": 37.84 },
+    { "label": "Aimants magnet*.png", "files": 7, "bytes": 26987563, "sharePct": 13.88 },
+    { "label": "10 protoshield1..10.png", "files": 10, "bytes": 16488679, "sharePct": 8.48 },
+    { "label": "10 shield1..10.png", "files": 10, "bytes": 13223714, "sharePct": 6.8 }
+  ],
+  "binaries": [
+    { "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab", "bytes": 160714551, "MiB": 153.3, "kind": "AAB release Reborn courant (code 1010)", "current": true },
+    { "path": "build/android/GalaxySiegeReborn-0.10.0-release.apk", "bytes": 256978677, "MiB": 245.1, "kind": "APK universel Reborn dérivé (code 1005, non régénéré)", "current": false },
+    { "path": "build/windows/GalaxySiege3.exe", "bytes": 123493184, "MiB": 117.8, "kind": "Exécutable Windows Release (20 décembre 2026)", "current": false },
+    { "path": "build/android/GalaxySiege3-0.10.0-release.aab", "bytes": 204013934, "MiB": 194.6, "kind": "Ancien package voidframe.apk", "current": false },
+    { "path": "build/android/GalaxySiege3-0.10.0-release.apk", "bytes": 304237280, "MiB": 290.1, "kind": "Ancien package voidframe.apk", "current": false },
+    { "path": "build/android/GalaxySiege3-0.10.0.apk", "bytes": 161775388, "MiB": 154.3, "kind": "Artefact historique com.myplayyard.gs3.reconstruction", "current": false },
+    { "path": "build/android/GalaxySiege3-0.10.0.aab", "bytes": 64030157, "MiB": 61.1, "kind": "Artefact historique com.myplayyard.gs3.reconstruction", "current": false }
+  ],
+  "otherLocalFilesNotInReport": [
+    { "path": "GalaxySiege3.exe (racine)", "bytes": 214417168, "MiB": 204.5, "note": "Présent à la racine, non listé dans asset-weight-report.json." },
+    { "path": "galaxy-siege-3.apk (racine)", "bytes": 20469242, "MiB": 19.5, "note": "Présent à la racine, non listé dans asset-weight-report.json." }
+  ],
+  "currentArchive": {
+    "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
+    "bytes": 160714551,
+    "abiCompressedBytes": {
+      "arm64-v8a": 24478799,
+      "armeabi-v7a": 25912730
+    },
+    "groupsCompressedBytes": {
+      "assets": 106758772,
+      "dex": 1785578,
+      "media": 724692,
+      "native": 50391529,
+      "other": 353308
+    }
+  },
+  "licenses": {
+    "source": "tools/check_export_hygiene.py (asset_category) + docs/ASSET_LICENSE_AUDIT.md",
+    "categories": [
+      {
+        "key": "original",
+        "label": "Créations originales / projet",
+        "files": 298,
+        "bytes": 163600648,
+        "shareFilesPct": 24.98,
+        "shareBytesPct": 84.15,
+        "rights": "Propriété du projet (tous droits réservés)",
+        "detail": "141 sprites racine, 68 tourelles, 54 boutons HD + manifeste, 5 icônes, 20 fichiers HD originaux, 10 fichiers décompilés remplacés."
+      },
+      {
+        "key": "licensed",
+        "label": "Licences établies (CC0 1.0 / OFL 1.1)",
+        "files": 73,
+        "bytes": 19930884,
+        "shareFilesPct": 6.12,
+        "shareBytesPct": 10.25,
+        "rights": "CC0 1.0 (audio, VFX) ; SIL OFL 1.1 (police Days One)",
+        "detail": "65 MP3 CC0 (47 effets + 18 musiques), 6 fichiers VFX CC0, DaysOne-Regular.ttf + OFL-DaysOne.txt."
+      },
+      {
+        "key": "legacy",
+        "label": "Hérités Galaxy Siege 3 (MyPlayYard)",
+        "files": 822,
+        "bytes": 10894366,
+        "shareFilesPct": 68.9,
+        "shareBytesPct": 5.6,
+        "rights": "Tous droits réservés — bloquant pour une distribution publique",
+        "detail": "463 PNG décompilés (assets/sprites/decompiled/, 1,72 Mo avec 10 originaux) + 359 PNG HD (assets/sprites/hd/, 19,17 Mo avec 20 originaux)."
+      }
+    ],
+    "risk": "822 fichiers hérités = 68,9 % du nombre de fichiers mais 5,6 % des octets ; ils restent bloquants pour la licence."
+  }
+}

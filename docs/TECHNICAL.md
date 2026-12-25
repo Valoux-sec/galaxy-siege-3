@@ -1711,6 +1711,17 @@ appareil ou émulateur n'a permis de l'exécuter ; cette clé de test ne peut pa
 mettre à jour une installation signée avec l'ancienne clé et n'est pas une clé
 Google Play.
 
+Le 25 décembre 2026, le même preset `Android AAB Release` et le script
+`tools/export_android_aab.sh` ont exporté l'AAB release Reborn
+`build/android/GalaxySiegeReborn-0.10.1-release.aab` (versionCode 1011,
+versionName 0.10.1, 151 242 714 o, SHA-256
+`579103e393955f5fa2e1360d2696ae82ec0c7a17bb67dba7fff134d47a3b3953`, package
+`galaxysiegereborn.apk`, nom affiché `Galaxy Siege: Reborn`) ; l'APK universel
+`build/android/GalaxySiegeReborn-0.10.1-release.apk` (300 696 905 o, SHA-256
+`81c6ea727c66e895003a1ea3ca25ac6897051ab04529f322af04fb650fa40603`) en est
+dérivé avec `tools/export_android_apk.sh` et `bundletool` (`aapt` et `apksigner`
+OK).
+
 Le 18 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont réexporté l'AAB de la nouvelle fiche Google
 Play avec le code de version 1006. Cet AAB a été réexporté le 21 décembre 2026

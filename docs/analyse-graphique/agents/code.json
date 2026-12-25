@@ -1,0 +1,2635 @@
+{
+  "generated": "2026-12-24",
+  "scope": "scripts/**/*.gd, scenes/*.tscn, project.godot, scripts/autoload/router.gd",
+  "method": "Analyse statique Python: preload/load res://*.gd, identifiants class_name (hors commentaires/chaines), noms d'autoloads. Agrégation par dossier; cible autoload:<Nom> pour les autoloads.",
+  "total": {
+    "files": 178,
+    "lines": 93207,
+    "folders": 18,
+    "productionFiles": 160,
+    "productionLines": 61169,
+    "testFiles": 18,
+    "testLines": 32038,
+    "scenes": 21,
+    "routes": 18,
+    "autoloads": 7,
+    "classNames": 78,
+    "explicitRefs": 290,
+    "classRefPairs": 528,
+    "classRefOccurrences": 3761
+  },
+  "folders": [
+    {
+      "path": "scripts",
+      "files": 1,
+      "lines": 749,
+      "productionFiles": 1,
+      "productionLines": 749,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/main.gd",
+        "lines": 749,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/audio",
+      "files": 2,
+      "lines": 956,
+      "productionFiles": 1,
+      "productionLines": 273,
+      "testFiles": 1,
+      "testLines": 683,
+      "testFileNames": [
+        "audio_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/audio/audio_tests.gd",
+        "lines": 683,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/audit",
+      "files": 2,
+      "lines": 1096,
+      "productionFiles": 0,
+      "productionLines": 0,
+      "testFiles": 2,
+      "testLines": 1096,
+      "testFileNames": [
+        "balance_simulation.gd",
+        "level_audit.gd"
+      ],
+      "largest": {
+        "path": "scripts/audit/balance_simulation.gd",
+        "lines": 580,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/autoload",
+      "files": 6,
+      "lines": 2343,
+      "productionFiles": 6,
+      "productionLines": 2343,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/autoload/audio.gd",
+        "lines": 684,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/craft",
+      "files": 5,
+      "lines": 1661,
+      "productionFiles": 5,
+      "productionLines": 1661,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/craft/craft_overlay.gd",
+        "lines": 933,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/farm",
+      "files": 3,
+      "lines": 3091,
+      "productionFiles": 1,
+      "productionLines": 803,
+      "testFiles": 2,
+      "testLines": 2288,
+      "testFileNames": [
+        "farm_bench.gd",
+        "farm_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/farm/farm_tests.gd",
+        "lines": 1258,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/game",
+      "files": 58,
+      "lines": 35336,
+      "productionFiles": 54,
+      "productionLines": 23355,
+      "testFiles": 4,
+      "testLines": 11981,
+      "testFileNames": [
+        "crystal_return_tests.gd",
+        "enemy_tests.gd",
+        "game_tests.gd",
+        "reward_recovery_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/game/game_tests.gd",
+        "lines": 7675,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/generators",
+      "files": 5,
+      "lines": 2141,
+      "productionFiles": 5,
+      "productionLines": 2141,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/generators/texture_generator.gd",
+        "lines": 754,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/hangar",
+      "files": 10,
+      "lines": 11003,
+      "productionFiles": 9,
+      "productionLines": 7545,
+      "testFiles": 1,
+      "testLines": 3458,
+      "testFileNames": [
+        "hangar_interaction_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/hangar/hangar_interaction_tests.gd",
+        "lines": 3458,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/menu",
+      "files": 33,
+      "lines": 13091,
+      "productionFiles": 31,
+      "productionLines": 6480,
+      "testFiles": 2,
+      "testLines": 6611,
+      "testFileNames": [
+        "menu_tests.gd",
+        "screen_layout_audit.gd"
+      ],
+      "largest": {
+        "path": "scripts/menu/menu_tests.gd",
+        "lines": 6367,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/progression",
+      "files": 11,
+      "lines": 6313,
+      "productionFiles": 8,
+      "productionLines": 2525,
+      "testFiles": 3,
+      "testLines": 3788,
+      "testFileNames": [
+        "map_navigation_tests.gd",
+        "progress_tests.gd",
+        "user_path_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/progression/progress_tests.gd",
+        "lines": 2256,
+        "isTest": true
+      }
+    },
+    {
+      "path": "scripts/render",
+      "files": 1,
+      "lines": 67,
+      "productionFiles": 1,
+      "productionLines": 67,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/render/render_all.gd",
+        "lines": 67,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/settings",
+      "files": 5,
+      "lines": 1192,
+      "productionFiles": 5,
+      "productionLines": 1192,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/settings/settings_overlay.gd",
+        "lines": 574,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/ship",
+      "files": 7,
+      "lines": 5553,
+      "productionFiles": 6,
+      "productionLines": 3952,
+      "testFiles": 1,
+      "testLines": 1601,
+      "testFileNames": [
+        "ship_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/ship/ship_state.gd",
+        "lines": 2442,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/shop",
+      "files": 5,
+      "lines": 3423,
+      "productionFiles": 5,
+      "productionLines": 3423,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/shop/shop_overlay.gd",
+        "lines": 2011,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/ui",
+      "files": 9,
+      "lines": 1442,
+      "productionFiles": 8,
+      "productionLines": 1285,
+      "testFiles": 1,
+      "testLines": 157,
+      "testFileNames": [
+        "ui_geometry_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/ui/safe_area_screen.gd",
+        "lines": 253,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/ux",
+      "files": 7,
+      "lines": 1164,
+      "productionFiles": 7,
+      "productionLines": 1164,
+      "testFiles": 0,
+      "testLines": 0,
+      "testFileNames": [],
+      "largest": {
+        "path": "scripts/ux/tutorial_overlay.gd",
+        "lines": 538,
+        "isTest": false
+      }
+    },
+    {
+      "path": "scripts/viewer",
+      "files": 8,
+      "lines": 2586,
+      "productionFiles": 7,
+      "productionLines": 2211,
+      "testFiles": 1,
+      "testLines": 375,
+      "testFileNames": [
+        "module_lab_tests.gd"
+      ],
+      "largest": {
+        "path": "scripts/viewer/scene_view.gd",
+        "lines": 734,
+        "isTest": false
+      }
+    }
+  ],
+  "autoloads": [
+    {
+      "name": "App",
+      "file": "scripts/autoload/app.gd",
+      "lines": 593,
+      "role": "Mode test/rendu, drapeaux CLI, chemins de rapports, constantes",
+      "referenceCount": 616,
+      "referencedByFolders": 17,
+      "topReferencedBy": [
+        [
+          "scripts/menu",
+          147
+        ],
+        [
+          "scripts",
+          105
+        ],
+        [
+          "scripts/hangar",
+          79
+        ],
+        [
+          "scripts/game",
+          75
+        ],
+        [
+          "scripts/progression",
+          48
+        ]
+      ]
+    },
+    {
+      "name": "DataStore",
+      "file": "scripts/autoload/data_store.gd",
+      "lines": 401,
+      "role": "Chargement/validation des JSON, manifeste, cache de textes, accès modules/niveaux",
+      "referenceCount": 370,
+      "referencedByFolders": 15,
+      "topReferencedBy": [
+        [
+          "scripts/menu",
+          153
+        ],
+        [
+          "scripts/hangar",
+          72
+        ],
+        [
+          "scripts/game",
+          43
+        ],
+        [
+          "scripts/progression",
+          32
+        ],
+        [
+          "scripts/craft",
+          17
+        ]
+      ]
+    },
+    {
+      "name": "Localizer",
+      "file": "scripts/autoload/localizer.gd",
+      "lines": 129,
+      "role": "Langue active EN/FR/RU, persistance, signal language_changed",
+      "referenceCount": 131,
+      "referencedByFolders": 10,
+      "topReferencedBy": [
+        [
+          "scripts/menu",
+          75
+        ],
+        [
+          "scripts/progression",
+          33
+        ],
+        [
+          "scripts/ux",
+          7
+        ],
+        [
+          "scripts/craft",
+          4
+        ],
+        [
+          "scripts/settings",
+          4
+        ]
+      ]
+    },
+    {
+      "name": "GeneratorAssets",
+      "file": "scripts/autoload/generator_assets.gd",
+      "lines": 285,
+      "role": "Accès aux textures et assemblages générés",
+      "referenceCount": 55,
+      "referencedByFolders": 3,
+      "topReferencedBy": [
+        [
+          "scripts/generators",
+          50
+        ],
+        [
+          "scripts/hangar",
+          4
+        ],
+        [
+          "scripts/game",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Router",
+      "file": "scripts/autoload/router.gd",
+      "lines": 251,
+      "role": "Navigation entre scènes et paramètres de route",
+      "referenceCount": 289,
+      "referencedByFolders": 11,
+      "topReferencedBy": [
+        [
+          "scripts/menu",
+          120
+        ],
+        [
+          "scripts/game",
+          55
+        ],
+        [
+          "scripts/progression",
+          55
+        ],
+        [
+          "scripts/hangar",
+          26
+        ],
+        [
+          "scripts",
+          24
+        ]
+      ]
+    },
+    {
+      "name": "Audio",
+      "file": "scripts/autoload/audio.gd",
+      "lines": 684,
+      "role": "Catalogue audio (65 sons), musiques, polyphonie, ducking",
+      "referenceCount": 397,
+      "referencedByFolders": 10,
+      "topReferencedBy": [
+        [
+          "scripts/audio",
+          143
+        ],
+        [
+          "scripts/game",
+          45
+        ],
+        [
+          "scripts/hangar",
+          45
+        ],
+        [
+          "scripts/menu",
+          39
+        ],
+        [
+          "scripts/progression",
+          34
+        ]
+      ]
+    },
+    {
+      "name": "UxState",
+      "file": "scripts/ux/ux_state.gd",
+      "lines": 184,
+      "role": "État UX persistant (tutoriel, modules vus)",
+      "referenceCount": 99,
+      "referencedByFolders": 5,
+      "topReferencedBy": [
+        [
+          "scripts/menu",
+          72
+        ],
+        [
+          "scripts/progression",
+          16
+        ],
+        [
+          "scripts/hangar",
+          8
+        ],
+        [
+          "scripts/shop",
+          2
+        ],
+        [
+          "scripts/settings",
+          1
+        ]
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "language_select",
+      "scene": "scenes/language_select.tscn",
+      "callers": {
+        "scripts": 2,
+        "scripts/menu": 2
+      },
+      "callCount": 4
+    },
+    {
+      "name": "loading",
+      "scene": "scenes/loading.tscn",
+      "callers": {
+        "scripts": 2,
+        "scripts/menu": 3
+      },
+      "callCount": 5
+    },
+    {
+      "name": "main_menu",
+      "scene": "scenes/main_menu.tscn",
+      "callers": {
+        "scripts": 2,
+        "scripts/game": 1,
+        "scripts/hangar": 1,
+        "scripts/menu": 2,
+        "scripts/progression": 4
+      },
+      "callCount": 10
+    },
+    {
+      "name": "trophies",
+      "scene": "scenes/trophies.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/menu": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "winroom",
+      "scene": "scenes/winroom.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/game": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "details",
+      "scene": "scenes/details.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/progression": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "craft",
+      "scene": "scenes/craft.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/hangar": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "records",
+      "scene": "scenes/records.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/menu": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "viewer",
+      "scene": "scenes/viewer.tscn",
+      "callers": {
+        "scripts": 1
+      },
+      "callCount": 1
+    },
+    {
+      "name": "render",
+      "scene": "scenes/render.tscn",
+      "callers": {},
+      "callCount": 0
+    },
+    {
+      "name": "generators",
+      "scene": "scenes/generator_lab.tscn",
+      "callers": {
+        "scripts": 1
+      },
+      "callCount": 1
+    },
+    {
+      "name": "modules",
+      "scene": "scenes/module_lab.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/viewer": 2
+      },
+      "callCount": 3
+    },
+    {
+      "name": "hangar",
+      "scene": "scenes/hangar.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/craft": 1,
+        "scripts/farm": 1,
+        "scripts/game": 2,
+        "scripts/menu": 1,
+        "scripts/progression": 4,
+        "scripts/shop": 1
+      },
+      "callCount": 11
+    },
+    {
+      "name": "map",
+      "scene": "scenes/map.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/hangar": 3,
+        "scripts/menu": 1,
+        "scripts/progression": 8
+      },
+      "callCount": 13
+    },
+    {
+      "name": "farm",
+      "scene": "scenes/farm.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/game": 1,
+        "scripts/hangar": 1
+      },
+      "callCount": 3
+    },
+    {
+      "name": "shop",
+      "scene": "scenes/shop.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/hangar": 1
+      },
+      "callCount": 2
+    },
+    {
+      "name": "settings",
+      "scene": "scenes/settings.tscn",
+      "callers": {
+        "scripts": 1,
+        "scripts/hangar": 1,
+        "scripts/menu": 1
+      },
+      "callCount": 3
+    },
+    {
+      "name": "game",
+      "scene": "scenes/game.tscn",
+      "callers": {
+        "scripts": 2,
+        "scripts/farm": 2,
+        "scripts/game": 11,
+        "scripts/hangar": 2,
+        "scripts/progression": 2
+      },
+      "callCount": 19
+    }
+  ],
+  "scenes": [
+    {
+      "path": "scenes/craft.tscn",
+      "route": "craft",
+      "scripts": [
+        "scripts/craft/craft_hud_layout.gd",
+        "scripts/craft/craft_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/details.tscn",
+      "route": "details",
+      "scripts": [
+        "scripts/menu/details_hud_layout.gd",
+        "scripts/menu/details_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/farm.tscn",
+      "route": "farm",
+      "scripts": [
+        "scripts/farm/farm_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/fuel_preview_capture.tscn",
+      "route": null,
+      "scripts": [
+        "scripts/viewer/fuel_preview_capture.gd"
+      ],
+      "inRouter": false
+    },
+    {
+      "path": "scenes/game.tscn",
+      "route": "game",
+      "scripts": [
+        "scripts/game/game_hud_layout.gd",
+        "scripts/game/game_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/game_win_panel.tscn",
+      "route": null,
+      "scripts": [
+        "scripts/game/game_win_panel_layout.gd"
+      ],
+      "inRouter": false
+    },
+    {
+      "path": "scenes/generator_lab.tscn",
+      "route": "generators",
+      "scripts": [
+        "scripts/viewer/generator_lab.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/hangar.tscn",
+      "route": "hangar",
+      "scripts": [
+        "scripts/hangar/hangar_hud_element.gd",
+        "scripts/hangar/hangar_hud_layout.gd",
+        "scripts/hangar/hangar_overlay.gd",
+        "scripts/hangar/hangar_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/language_select.tscn",
+      "route": "language_select",
+      "scripts": [
+        "scripts/menu/language_select_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/loading.tscn",
+      "route": "loading",
+      "scripts": [
+        "scripts/menu/loading_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/main.tscn",
+      "route": null,
+      "scripts": [
+        "scripts/main.gd"
+      ],
+      "inRouter": false
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "route": "main_menu",
+      "scripts": [
+        "scripts/menu/main_menu_hud_layout.gd",
+        "scripts/menu/main_menu_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/map.tscn",
+      "route": "map",
+      "scripts": [
+        "scripts/progression/map_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/module_lab.tscn",
+      "route": "modules",
+      "scripts": [
+        "scripts/viewer/module_lab.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/records.tscn",
+      "route": "records",
+      "scripts": [
+        "scripts/menu/records_hud_layout.gd",
+        "scripts/menu/records_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/render.tscn",
+      "route": "render",
+      "scripts": [
+        "scripts/render/render_all.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/settings.tscn",
+      "route": "settings",
+      "scripts": [
+        "scripts/settings/settings_hud_layout.gd",
+        "scripts/settings/settings_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/shop.tscn",
+      "route": "shop",
+      "scripts": [
+        "scripts/shop/shop_hud_layout.gd",
+        "scripts/shop/shop_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/trophies.tscn",
+      "route": "trophies",
+      "scripts": [
+        "scripts/menu/trophy_hud_layout.gd",
+        "scripts/menu/trophy_screen.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/viewer.tscn",
+      "route": "viewer",
+      "scripts": [
+        "scripts/viewer/viewer_ui.gd"
+      ],
+      "inRouter": true
+    },
+    {
+      "path": "scenes/winroom.tscn",
+      "route": "winroom",
+      "scripts": [
+        "scripts/menu/winroom_hud_layout.gd",
+        "scripts/menu/winroom_screen.gd"
+      ],
+      "inRouter": true
+    }
+  ],
+  "biggestFiles": [
+    {
+      "path": "scripts/game/game_tests.gd",
+      "dir": "scripts/game",
+      "lines": 7675,
+      "isTest": true
+    },
+    {
+      "path": "scripts/menu/menu_tests.gd",
+      "dir": "scripts/menu",
+      "lines": 6367,
+      "isTest": true
+    },
+    {
+      "path": "scripts/hangar/hangar_interaction_tests.gd",
+      "dir": "scripts/hangar",
+      "lines": 3458,
+      "isTest": true
+    },
+    {
+      "path": "scripts/game/enemy_tests.gd",
+      "dir": "scripts/game",
+      "lines": 3297,
+      "isTest": true
+    },
+    {
+      "path": "scripts/hangar/hangar_overlay.gd",
+      "dir": "scripts/hangar",
+      "lines": 3281,
+      "isTest": false
+    },
+    {
+      "path": "scripts/game/game_view.gd",
+      "dir": "scripts/game",
+      "lines": 3147,
+      "isTest": false
+    },
+    {
+      "path": "scripts/ship/ship_state.gd",
+      "dir": "scripts/ship",
+      "lines": 2442,
+      "isTest": false
+    },
+    {
+      "path": "scripts/progression/progress_tests.gd",
+      "dir": "scripts/progression",
+      "lines": 2256,
+      "isTest": true
+    },
+    {
+      "path": "scripts/game/game_screen.gd",
+      "dir": "scripts/game",
+      "lines": 2238,
+      "isTest": false
+    },
+    {
+      "path": "scripts/shop/shop_overlay.gd",
+      "dir": "scripts/shop",
+      "lines": 2011,
+      "isTest": false
+    },
+    {
+      "path": "scripts/hangar/hangar_assets.gd",
+      "dir": "scripts/hangar",
+      "lines": 1998,
+      "isTest": false
+    },
+    {
+      "path": "scripts/ship/ship_tests.gd",
+      "dir": "scripts/ship",
+      "lines": 1601,
+      "isTest": true
+    },
+    {
+      "path": "scripts/farm/farm_tests.gd",
+      "dir": "scripts/farm",
+      "lines": 1258,
+      "isTest": true
+    },
+    {
+      "path": "scripts/game/game_renderer.gd",
+      "dir": "scripts/game",
+      "lines": 1246,
+      "isTest": false
+    },
+    {
+      "path": "scripts/game/boss_controller.gd",
+      "dir": "scripts/game",
+      "lines": 1094,
+      "isTest": false
+    },
+    {
+      "path": "scripts/farm/farm_bench.gd",
+      "dir": "scripts/farm",
+      "lines": 1030,
+      "isTest": true
+    },
+    {
+      "path": "scripts/game/game_win_skin.gd",
+      "dir": "scripts/game",
+      "lines": 1021,
+      "isTest": false
+    },
+    {
+      "path": "scripts/game/enemy_level_config.gd",
+      "dir": "scripts/game",
+      "lines": 944,
+      "isTest": false
+    },
+    {
+      "path": "scripts/craft/craft_overlay.gd",
+      "dir": "scripts/craft",
+      "lines": 933,
+      "isTest": false
+    },
+    {
+      "path": "scripts/game/game_controller.gd",
+      "dir": "scripts/game",
+      "lines": 910,
+      "isTest": false
+    }
+  ],
+  "biggestProductionFiles": [
+    {
+      "path": "scripts/hangar/hangar_overlay.gd",
+      "dir": "scripts/hangar",
+      "lines": 3281
+    },
+    {
+      "path": "scripts/game/game_view.gd",
+      "dir": "scripts/game",
+      "lines": 3147
+    },
+    {
+      "path": "scripts/ship/ship_state.gd",
+      "dir": "scripts/ship",
+      "lines": 2442
+    },
+    {
+      "path": "scripts/game/game_screen.gd",
+      "dir": "scripts/game",
+      "lines": 2238
+    },
+    {
+      "path": "scripts/shop/shop_overlay.gd",
+      "dir": "scripts/shop",
+      "lines": 2011
+    },
+    {
+      "path": "scripts/hangar/hangar_assets.gd",
+      "dir": "scripts/hangar",
+      "lines": 1998
+    },
+    {
+      "path": "scripts/game/game_renderer.gd",
+      "dir": "scripts/game",
+      "lines": 1246
+    },
+    {
+      "path": "scripts/game/boss_controller.gd",
+      "dir": "scripts/game",
+      "lines": 1094
+    },
+    {
+      "path": "scripts/game/game_win_skin.gd",
+      "dir": "scripts/game",
+      "lines": 1021
+    },
+    {
+      "path": "scripts/game/enemy_level_config.gd",
+      "dir": "scripts/game",
+      "lines": 944
+    },
+    {
+      "path": "scripts/craft/craft_overlay.gd",
+      "dir": "scripts/craft",
+      "lines": 933
+    },
+    {
+      "path": "scripts/game/game_controller.gd",
+      "dir": "scripts/game",
+      "lines": 910
+    }
+  ],
+  "dependencyEdges": [
+    {
+      "source": "scripts/game",
+      "target": "scripts/hangar",
+      "weight": 150
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:App",
+      "weight": 105
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ship",
+      "weight": 102
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ship",
+      "weight": 87
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:App",
+      "weight": 85
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ship",
+      "weight": 64
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/generators",
+      "weight": 63
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/ship",
+      "weight": 52
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:App",
+      "weight": 50
+    },
+    {
+      "source": "scripts/generators",
+      "target": "autoload:GeneratorAssets",
+      "weight": 50
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:DataStore",
+      "weight": 50
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Audio",
+      "weight": 45
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Audio",
+      "weight": 39
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Audio",
+      "weight": 32
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Audio",
+      "weight": 31
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/hangar",
+      "weight": 28
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:DataStore",
+      "weight": 26
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/ship",
+      "weight": 26
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:DataStore",
+      "weight": 25
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Audio",
+      "weight": 25
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Router",
+      "weight": 24
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/ship",
+      "weight": 24
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "autoload:App",
+      "weight": 24
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:App",
+      "weight": 23
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:App",
+      "weight": 22
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/progression",
+      "weight": 18
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/hangar",
+      "weight": 18
+    },
+    {
+      "source": "scripts/ship",
+      "target": "scripts/progression",
+      "weight": 18
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:DataStore",
+      "weight": 17
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/generators",
+      "weight": 17
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "autoload:App",
+      "weight": 16
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Localizer",
+      "weight": 16
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:App",
+      "weight": 16
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Audio",
+      "weight": 15
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Router",
+      "weight": 15
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/hangar",
+      "weight": 15
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Audio",
+      "weight": 14
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:App",
+      "weight": 14
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "autoload:DataStore",
+      "weight": 14
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:DataStore",
+      "weight": 13
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/hangar",
+      "weight": 13
+    },
+    {
+      "source": "scripts/ui",
+      "target": "autoload:App",
+      "weight": 13
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:App",
+      "weight": 12
+    },
+    {
+      "source": "scripts/ship",
+      "target": "autoload:App",
+      "weight": 12
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/ship",
+      "weight": 12
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:DataStore",
+      "weight": 11
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/hangar",
+      "weight": 10
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Router",
+      "weight": 10
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ui",
+      "weight": 10
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/ship",
+      "weight": 10
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/ship",
+      "weight": 9
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Audio",
+      "weight": 8
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:UxState",
+      "weight": 8
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/viewer",
+      "weight": 8
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/hangar",
+      "weight": 8
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:App",
+      "weight": 7
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Audio",
+      "weight": 7
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/audio",
+      "weight": 7
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ux",
+      "weight": 7
+    },
+    {
+      "source": "scripts/render",
+      "target": "autoload:App",
+      "weight": 7
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:DataStore",
+      "weight": 7
+    },
+    {
+      "source": "scripts/ux",
+      "target": "autoload:Localizer",
+      "weight": 7
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/ship",
+      "weight": 5
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Router",
+      "weight": 5
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/progression",
+      "weight": 5
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/hangar",
+      "weight": 5
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Localizer",
+      "weight": 4
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/ui",
+      "weight": 4
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:DataStore",
+      "weight": 4
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:GeneratorAssets",
+      "weight": 4
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ui",
+      "weight": 4
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Router",
+      "weight": 4
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Localizer",
+      "weight": 4
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/audio",
+      "weight": 4
+    },
+    {
+      "source": "scripts/ship",
+      "target": "autoload:DataStore",
+      "weight": 4
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/ui",
+      "weight": 4
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/game",
+      "weight": 3
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Router",
+      "weight": 3
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/game",
+      "weight": 3
+    },
+    {
+      "source": "scripts/ship",
+      "target": "scripts/generators",
+      "weight": 3
+    },
+    {
+      "source": "scripts/ux",
+      "target": "autoload:App",
+      "weight": 3
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/progression",
+      "weight": 3
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/ui",
+      "weight": 2
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/game",
+      "weight": 2
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ux",
+      "weight": 2
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/ui",
+      "weight": 2
+    },
+    {
+      "source": "scripts/render",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Router",
+      "weight": 2
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:UxState",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/progression",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ui",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/hangar",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/ship",
+      "weight": 2
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:DataStore",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Localizer",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/hangar",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/progression",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/audio",
+      "target": "autoload:DataStore",
+      "weight": 1
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/audio",
+      "weight": 1
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Router",
+      "weight": 1
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/progression",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:GeneratorAssets",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Localizer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ux",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/generators",
+      "target": "autoload:App",
+      "weight": 1
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/progression",
+      "weight": 1
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/render",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:UxState",
+      "weight": 1
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Router",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/progression",
+      "weight": 1
+    }
+  ],
+  "allDependencyEdges": [
+    {
+      "source": "scripts/game",
+      "target": "scripts/hangar",
+      "weight": 441
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ship",
+      "weight": 193
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ship",
+      "weight": 182
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:DataStore",
+      "weight": 153
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:App",
+      "weight": 147
+    },
+    {
+      "source": "scripts/audio",
+      "target": "autoload:Audio",
+      "weight": 143
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ship",
+      "weight": 133
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Router",
+      "weight": 120
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/game",
+      "weight": 109
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:App",
+      "weight": 105
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/shop",
+      "weight": 83
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/ship",
+      "weight": 81
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/generators",
+      "weight": 80
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:App",
+      "weight": 79
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:App",
+      "weight": 75
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Localizer",
+      "weight": 75
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:DataStore",
+      "weight": 72
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:UxState",
+      "weight": 72
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Router",
+      "weight": 55
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Router",
+      "weight": 55
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/ship",
+      "weight": 52
+    },
+    {
+      "source": "scripts/generators",
+      "target": "autoload:GeneratorAssets",
+      "weight": 50
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:App",
+      "weight": 48
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/hangar",
+      "weight": 47
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Audio",
+      "weight": 45
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Audio",
+      "weight": 45
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/game",
+      "weight": 44
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:DataStore",
+      "weight": 43
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/ship",
+      "weight": 41
+    },
+    {
+      "source": "scripts/menu",
+      "target": "autoload:Audio",
+      "weight": 39
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:App",
+      "weight": 38
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/progression",
+      "weight": 37
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Audio",
+      "weight": 34
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:Localizer",
+      "weight": 33
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:DataStore",
+      "weight": 32
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Audio",
+      "weight": 31
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/shop",
+      "weight": 30
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/viewer",
+      "weight": 29
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Router",
+      "weight": 26
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/craft",
+      "weight": 25
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Audio",
+      "weight": 25
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "autoload:App",
+      "weight": 25
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Router",
+      "weight": 24
+    },
+    {
+      "source": "scripts/audit",
+      "target": "scripts/game",
+      "weight": 24
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/ship",
+      "weight": 24
+    },
+    {
+      "source": "scripts/ship",
+      "target": "scripts/progression",
+      "weight": 21
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/hangar",
+      "weight": 21
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/ship",
+      "weight": 21
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/hangar",
+      "weight": 20
+    },
+    {
+      "source": "scripts/audio",
+      "target": "scripts/game",
+      "weight": 19
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/hangar",
+      "weight": 18
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:DataStore",
+      "weight": 17
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/generators",
+      "weight": 17
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "autoload:App",
+      "weight": 16
+    },
+    {
+      "source": "scripts/progression",
+      "target": "autoload:UxState",
+      "weight": 16
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:App",
+      "weight": 16
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Audio",
+      "weight": 15
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/progression",
+      "weight": 15
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:App",
+      "weight": 14
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "autoload:DataStore",
+      "weight": 14
+    },
+    {
+      "source": "scripts/ship",
+      "target": "autoload:App",
+      "weight": 13
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/hangar",
+      "weight": 13
+    },
+    {
+      "source": "scripts/ui",
+      "target": "autoload:App",
+      "weight": 13
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:App",
+      "weight": 12
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Audio",
+      "weight": 12
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/settings",
+      "weight": 12
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ui",
+      "weight": 12
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:DataStore",
+      "weight": 11
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/hangar",
+      "weight": 10
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/ship",
+      "weight": 10
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/progression",
+      "weight": 9
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/craft",
+      "weight": 9
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Audio",
+      "weight": 8
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/audio",
+      "weight": 8
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:UxState",
+      "weight": 8
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ux",
+      "weight": 8
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/hangar",
+      "weight": 8
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/game",
+      "weight": 7
+    },
+    {
+      "source": "scripts/audit",
+      "target": "scripts/ship",
+      "weight": 7
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:DataStore",
+      "weight": 7
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/game",
+      "weight": 7
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/ux",
+      "weight": 7
+    },
+    {
+      "source": "scripts/render",
+      "target": "autoload:App",
+      "weight": 7
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:DataStore",
+      "weight": 7
+    },
+    {
+      "source": "scripts/ux",
+      "target": "autoload:Localizer",
+      "weight": 7
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/ship",
+      "weight": 6
+    },
+    {
+      "source": "scripts/audio",
+      "target": "scripts/ship",
+      "weight": 6
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/ui",
+      "weight": 5
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/generators",
+      "weight": 5
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/hangar",
+      "weight": 5
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/progression",
+      "weight": 4
+    },
+    {
+      "source": "scripts/audit",
+      "target": "autoload:App",
+      "weight": 4
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Localizer",
+      "weight": 4
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/ui",
+      "weight": 4
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:GeneratorAssets",
+      "weight": 4
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Localizer",
+      "weight": 4
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/audio",
+      "weight": 4
+    },
+    {
+      "source": "scripts/ship",
+      "target": "autoload:DataStore",
+      "weight": 4
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/ui",
+      "weight": 4
+    },
+    {
+      "source": "scripts/audio",
+      "target": "autoload:DataStore",
+      "weight": 3
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Router",
+      "weight": 3
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/ui",
+      "weight": 3
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/game",
+      "weight": 3
+    },
+    {
+      "source": "scripts/ship",
+      "target": "scripts/generators",
+      "weight": 3
+    },
+    {
+      "source": "scripts/ux",
+      "target": "autoload:App",
+      "weight": 3
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/progression",
+      "weight": 3
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/audit",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/farm",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/hangar",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/menu",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/audit",
+      "target": "scripts/progression",
+      "weight": 2
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/craft",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/farm",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts/farm",
+      "target": "scripts/progression",
+      "weight": 2
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ui",
+      "weight": 2
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/ui",
+      "weight": 2
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/render",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:Router",
+      "weight": 2
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Localizer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:UxState",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/progression",
+      "weight": 2
+    },
+    {
+      "source": "scripts/shop",
+      "target": "scripts/viewer",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ui",
+      "target": "autoload:DataStore",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/hangar",
+      "weight": 2
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/ship",
+      "weight": 2
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "scripts/generators",
+      "weight": 2
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:DataStore",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "autoload:Localizer",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/audio",
+      "weight": 1
+    },
+    {
+      "source": "scripts",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/audio",
+      "target": "autoload:Router",
+      "weight": 1
+    },
+    {
+      "source": "scripts/audit",
+      "target": "scripts/generators",
+      "weight": 1
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/audio",
+      "weight": 1
+    },
+    {
+      "source": "scripts/autoload",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/craft",
+      "target": "autoload:Router",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:GeneratorAssets",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "autoload:Localizer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/audit",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/ux",
+      "weight": 1
+    },
+    {
+      "source": "scripts/game",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/generators",
+      "target": "autoload:App",
+      "weight": 1
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts/hangar",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/menu",
+      "target": "scripts/farm",
+      "weight": 1
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts/progression",
+      "target": "scripts/ux",
+      "weight": 1
+    },
+    {
+      "source": "scripts/render",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/settings",
+      "target": "autoload:UxState",
+      "weight": 1
+    },
+    {
+      "source": "scripts/settings",
+      "target": "scripts/ui",
+      "weight": 1
+    },
+    {
+      "source": "scripts/shop",
+      "target": "autoload:Router",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/menu",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ui",
+      "target": "scripts/viewer",
+      "weight": 1
+    },
+    {
+      "source": "scripts/ux",
+      "target": "scripts/progression",
+      "weight": 1
+    },
+    {
+      "source": "scripts/viewer",
+      "target": "autoload:Router",
+      "weight": 1
+    }
+  ],
+  "testsSummary": {
+    "testFiles": 18,
+    "testLines": 32038,
+    "testShareOfLines": 34.4,
+    "files": [
+      {
+        "path": "scripts/audio/audio_tests.gd",
+        "lines": 683
+      },
+      {
+        "path": "scripts/audit/balance_simulation.gd",
+        "lines": 580
+      },
+      {
+        "path": "scripts/audit/level_audit.gd",
+        "lines": 516
+      },
+      {
+        "path": "scripts/farm/farm_bench.gd",
+        "lines": 1030
+      },
+      {
+        "path": "scripts/farm/farm_tests.gd",
+        "lines": 1258
+      },
+      {
+        "path": "scripts/game/crystal_return_tests.gd",
+        "lines": 705
+      },
+      {
+        "path": "scripts/game/enemy_tests.gd",
+        "lines": 3297
+      },
+      {
+        "path": "scripts/game/game_tests.gd",
+        "lines": 7675
+      },
+      {
+        "path": "scripts/game/reward_recovery_tests.gd",
+        "lines": 304
+      },
+      {
+        "path": "scripts/hangar/hangar_interaction_tests.gd",
+        "lines": 3458
+      },
+      {
+        "path": "scripts/menu/menu_tests.gd",
+        "lines": 6367
+      },
+      {
+        "path": "scripts/menu/screen_layout_audit.gd",
+        "lines": 244
+      },
+      {
+        "path": "scripts/progression/map_navigation_tests.gd",
+        "lines": 832
+      },
+      {
+        "path": "scripts/progression/progress_tests.gd",
+        "lines": 2256
+      },
+      {
+        "path": "scripts/progression/user_path_tests.gd",
+        "lines": 700
+      },
+      {
+        "path": "scripts/ship/ship_tests.gd",
+        "lines": 1601
+      },
+      {
+        "path": "scripts/ui/ui_geometry_tests.gd",
+        "lines": 157
+      },
+      {
+        "path": "scripts/viewer/module_lab_tests.gd",
+        "lines": 375
+      }
+    ],
+    "definitions": "Fichiers *_tests.gd, balance_simulation.gd, level_audit.gd, screen_layout_audit.gd, farm_bench.gd, capture_*.gd",
+    "suitesHeadless": 15
+  }
+}

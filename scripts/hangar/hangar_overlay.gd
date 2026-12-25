@@ -870,20 +870,25 @@ func _draw_cells() -> void:
 			var cell := Vector2i(column, row)
 			var center := cell_center(cell)
 			var unlocked := state.cell_is_unlocked(cell)
-			var texture := HangarAssets.texture(69 if unlocked else 70, 0)
-			if texture != null:
-				var size := HangarAssets.display_size(texture)
-				var modulate := Color(1, 1, 1, 0.78 if unlocked else 0.38)
-				draw_set_transform(center, 0.0, Vector2.ONE * cell_scale)
-				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, modulate)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var side := 46.0 * cell_scale
+			var rect := Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side)
 			if not unlocked:
-				var cross := Vector2(9, 9) * cell_scale
-				draw_line(center - cross, center + cross,
-					Color(0.75, 0.83, 0.78, 0.28), 1.0)
-				draw_line(center + Vector2(-cross.x, cross.y),
-					center + Vector2(cross.x, -cross.y),
-					Color(0.75, 0.83, 0.78, 0.28), 1.0)
+				# Les cellules futures restent en arrière-plan, sans croix sur le décor.
+				draw_rect(rect, Color("08162960"))
+				draw_rect(rect, Color("6486a637"), false, 0.8)
+				draw_rect(Rect2(center - Vector2.ONE * 1.15, Vector2.ONE * 2.3), Color("aac9e14d"))
+				continue
+			draw_rect(rect, Color("0c2b43d9"))
+			draw_rect(rect, Color("417b96cc"), false, 1)
+			var mark := 5.0 * cell_scale
+			draw_line(center - Vector2.RIGHT * mark, center + Vector2.RIGHT * mark,
+				Color("76dcfa85"), 1.2)
+			draw_line(center - Vector2.DOWN * mark, center + Vector2.DOWN * mark,
+				Color("76dcfa85"), 1.2)
+			for corner in [rect.position, rect.end]:
+				var direction := 1.0 if corner == rect.position else -1.0
+				draw_line(corner, corner + Vector2.RIGHT * mark * direction, HUD_ACCENT, 1.4)
+				draw_line(corner, corner + Vector2.DOWN * mark * direction, HUD_ACCENT, 1.4)
 	if point_in_grid(mouse_position):
 		var hover := cell_at(mouse_position)
 		# L'art d'un module déborde de sa case : quand la souris est sur ce
@@ -955,6 +960,8 @@ func _draw_stock_panel(canvas) -> void:
 	canvas.draw_line(Vector2(_responsive.current.stock_panel_rect.position.x + 10, 47),
 		Vector2(_responsive.current.stock_panel_rect.end.x - 10, 47),
 		_hud_tint(HUD_BORDER, 0.28), 1.0, true)
+	var box := _responsive.current.stock_panel_rect
+	canvas.draw_rect(Rect2(box.position, Vector2(box.size.x, 2)), HUD_ACCENT)
 	var font_asset := HangarAssets.font()
 	canvas.draw_string(font_asset, Vector2(_responsive.current.stock_panel_rect.position.x + 10, 41),
 		_t("UI_HANGAR_STOCK"), HORIZONTAL_ALIGNMENT_LEFT,
@@ -979,12 +986,16 @@ func _draw_store_modules(canvas: CanvasItem) -> void:
 	for index in range(store.size()):
 		var module: ShipModule = store[index]
 		var center := _store_position(index, store.size())
-		_draw_store_module(module, center, canvas, art_scale)
+		var side := minf(44.0, _store_spacing(store.size()) - 3)
+		var slot := Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side)
+		canvas.draw_rect(slot, HUD_FILL_SOFT)
+		canvas.draw_rect(slot, HUD_BORDER, false, 1)
+		_draw_store_module(module, center, canvas, art_scale, side - 3.0)
 
 
 func _draw_store_module(module: ShipModule, center: Vector2, canvas: CanvasItem,
-		art_scale: float) -> void:
-	_draw_module(module, center, false, canvas, false, art_scale)
+		art_scale: float, side: float) -> void:
+	HangarAssets.draw_thumbnail(canvas, center, module_layers_for(module), art_scale, side)
 
 
 func _draw_store_levels(canvas: CanvasItem) -> void:
@@ -1136,8 +1147,8 @@ func module_layers_for(module: ShipModule) -> Array:
 	## Point unique du dessin : le châssis de base suit le niveau du vaisseau,
 	## jamais le niveau propre du module.
 	if state == null:
-		return HangarAssets.module_layers(module, 1)
-	return HangarAssets.module_layers(module, state.ship_level)
+		return HangarAssets.mounted_layers(module, 1)
+	return HangarAssets.mounted_layers(module, state.ship_level)
 
 
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
@@ -1147,8 +1158,10 @@ func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
 		_draw_engine(center, canvas, art_scale)
+	var stowed := not ghost and state != null and module.location=="ship" \
+		and not state.grid.module_at(module.cell+Vector2i.UP).is_empty()
 	HangarAssets.draw_layers(canvas, center, layers, art_scale,
-		0.72 if ghost else 1.0)
+		0.72 if ghost else 1.0, stowed)
 
 
 func _draw_drag() -> void:
@@ -1363,6 +1376,8 @@ func _draw_hangar_resource_chip(rect: Rect2, icon: String, label: String,
 		_draw_panel(rect.grow(1.0), _hud_tint(accent, 0.2), Color(0, 0, 0, 0))
 	_draw_panel(rect, HUD_FILL_RAISED if active else HUD_FILL_SOFT,
 		accent if active else _hud_tint(accent, 0.32))
+	var painter = _paint_canvas()
+	painter.draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2(2, rect.size.y - 2)), accent)
 	_draw_hud_icon(icon, rect.position + Vector2(17.0, rect.size.y * 0.5), 9.0, accent)
 	var text_x := rect.position.x + 30.0
 	var text_width := rect.size.x - 34.0
@@ -1461,7 +1476,7 @@ func _draw_planet_chip() -> void:
 	var planet_name := MapModel.generate_name(
 		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
 	if state.current_level.x > 0:
-		planet_name += " (%d)" % state.current_level.x
+		planet_name += " (%d)" % (state.current_level.x + 1)
 	_draw_panel(_responsive.current.top_planet_rect, HUD_FILL_DIM,
 		_hud_tint(HUD_BORDER, 0.22))
 	_draw_hud_icon("planet", _responsive.current.top_planet_rect.position + Vector2(11, 10), 5.5,

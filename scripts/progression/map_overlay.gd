@@ -270,7 +270,10 @@ func selected_node() -> Dictionary:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	# La capture de référence doit être indépendante du temps d'initialisation
+	# du pilote. Le glissement reste testable et la carte du jeu reste animée.
+	if not App.render_screens:
+		_time += delta
 	var dirty := false
 	if not _panning:
 		var before := _scroll_position()

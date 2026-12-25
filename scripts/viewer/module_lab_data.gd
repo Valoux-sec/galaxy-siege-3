@@ -15,15 +15,9 @@ const CRAFTED_TYPE := 50
 const MAX_LEVEL := 20
 const EXPECTED_TYPES := 20
 const EXPECTED_MODULES := 347
-## 1298 : 20 types, niveaux 1-20 (3 pour 55/57, 1 pour 56), 20 pour 50 ;
-## le lance-roquettes fourni garde quatre couches par module, les autres
-## modules trois couches (châssis, art, barre de PV). Les grappins de
-## niveaux 2 et 3 n'ajoutent aucune couche de flamme : leurs drones sont
-## dessinés sans flamme au repos. Les tourelles 60/61/62 sont dessinées par
-## les calques du kit visibles à leur niveau (1298 = 1002 + 296 calques de
-## kit supplémentaires) : les pièces débloquées progressivement et les
-## énergies qui grandissent remplacent le composite unique par palier.
-const EXPECTED_LAYERS := 1298
+## Deux couches par cabine, quatre par arme ou réservoir, trois pour les
+## autres, et un deuxième drone au niveau 3. Chaque rangée reste contrôlée.
+const EXPECTED_LAYERS := 80*2 + 200*4 + 67*3 + 1
 
 
 static func build_rows(catalog: ModuleCatalog) -> Array:
@@ -72,7 +66,7 @@ static func fill_row(row: Dictionary, ship_level: int = 1) -> Array:
 			continue
 		var entry: Dictionary = value
 		var module: ShipModule = entry["module"]
-		var layers := HangarAssets.module_layers(module, ship_level)
+		var layers := HangarAssets.mounted_layers(module, ship_level)
 		entry["layers"] = layers
 		count += layers.size()
 		if layers.is_empty():
@@ -90,7 +84,7 @@ static func fill_row(row: Dictionary, ship_level: int = 1) -> Array:
 
 
 static func state_ok(modules: int, layers: int, issues: Array) -> bool:
-	## Règle unique du contrôle : les 347 modules, les 1002 couches et aucun
+	## Règle unique du contrôle : les 347 modules, toutes leurs couches et aucun
 	## problème d'art. Partagée par `audit()` et par `ModuleLab.report()`.
 	return modules == EXPECTED_MODULES and layers == EXPECTED_LAYERS \
 		and issues.is_empty()

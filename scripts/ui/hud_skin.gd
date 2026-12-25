@@ -17,21 +17,21 @@ const DESIGN := preload("res://scripts/ui/design_system.gd")
 
 # --- Palette du HUD HD ------------------------------------------------------
 
-const HUD_FILL := Color(0.035, 0.07, 0.105, 0.93)
+const HUD_FILL := Color("081529f5")
 ## Variante plus transparente des chips de localisation.
-const HUD_FILL_DIM := Color(0.035, 0.07, 0.105, 0.72)
-const HUD_FILL_SOFT := Color(0.06, 0.11, 0.16, 0.9)
-const HUD_FILL_RAISED := Color(0.09, 0.16, 0.22, 0.95)
-const HUD_BORDER := Color(0.3, 0.68, 0.68, 0.38)
-const HUD_BORDER_BRIGHT := Color(0.42, 0.92, 0.78, 0.85)
-const HUD_TEXT := Color(0.905, 0.96, 1.0)
-const HUD_MUTED := Color(0.55, 0.67, 0.74)
-const HUD_ACCENT := Color(0.44, 0.94, 0.78)
-const HUD_FUEL := Color(1.0, 0.77, 0.42)
-const HUD_CAPACITY := Color(0.46, 0.78, 1.0)
-const HUD_CREW := Color(0.49, 0.94, 0.72)
-const HUD_GOLD := Color(1.0, 0.84, 0.48)
-const HUD_DANGER := Color(1.0, 0.5, 0.4)
+const HUD_FILL_DIM := Color("081529d9")
+const HUD_FILL_SOFT := Color("0e2239f5")
+const HUD_FILL_RAISED := Color("193e58")
+const HUD_BORDER := Color("3c6280cf")
+const HUD_BORDER_BRIGHT := Color("6de5ff")
+const HUD_TEXT := Color("f0f9ff")
+const HUD_MUTED := Color("afc9df")
+const HUD_ACCENT := Color("66e5ff")
+const HUD_FUEL := Color("ffb950")
+const HUD_CAPACITY := Color("8bc3ff")
+const HUD_CREW := Color("70efbe")
+const HUD_GOLD := Color("ffcb6b")
+const HUD_DANGER := Color("ff8078")
 
 ## Cache des StyleBoxFlat, propre à l'écran qui dessine.
 var _styles := {}
@@ -127,23 +127,36 @@ func _draw_action_button(rect: Rect2, hovered: bool, icon: String, label: String
 			Color(0, 0, 0, 0))
 	_draw_panel(rect, HUD_FILL_RAISED if hovered else HUD_FILL,
 		HUD_BORDER_BRIGHT if hovered else HUD_BORDER)
-	_draw_hud_icon(icon, Vector2(rect.get_center().x, rect.position.y + 18), 8.5,
-		HUD_ACCENT if hovered else Color(0.72, 0.87, 0.9))
-	_hud_text(Vector2(rect.position.x, rect.position.y + 45), label, 8,
-		HUD_TEXT if hovered else HUD_MUTED, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var canvas = _paint_canvas()
+	var center := rect.get_center()
+	canvas.draw_rect(Rect2(center.x - 10, rect.position.y + 1, 20, 1.5),
+		HUD_ACCENT if hovered else HUD_BORDER)
+	_draw_hud_icon(icon, Vector2(center.x, center.y - 7), 11.5,
+		HUD_TEXT if hovered else HUD_ACCENT)
+	var label_size := 9
+	if HangarAssets.font().get_string_size(label, 0, -1, label_size).x > rect.size.x - 3:
+		label_size = 8
+	_hud_text(Vector2(rect.position.x, rect.end.y - 7), label, label_size,
+		HUD_TEXT, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_launch_button(rect: Rect2, label: String, hovered: bool) -> void:
-	## Bouton carré à coins vifs, aligné sur les autres commandes du HUD.
 	var canvas = _paint_canvas()
+	var ink := Color("0b1930")
+	var gold := Color("ffd580") if hovered else Color("ffb24c")
 	if hovered:
-		_draw_panel(rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.12), Color(0, 0, 0, 0))
-	_draw_panel(rect, Color(0.03, 0.09, 0.14, 0.98),
-		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55))
-	canvas.draw_rect(rect.grow(-5.0), _hud_tint(HUD_ACCENT, 0.18 if hovered else 0.08),
-		false, 1.0)
+		_draw_panel(rect.grow(3), Color("ffbd5344"), HUD_GOLD)
+	_draw_panel(rect, gold, Color("ffe6ac"))
+	canvas.draw_rect(Rect2(rect.position.x, rect.end.y - 3, rect.size.x, 3),
+		Color("bf6e21"))
 	var center := rect.get_center()
-	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0,
-		Color(0.92, 1.0, 0.98))
-	_hud_text(Vector2(rect.position.x, center.y + 28), label, 9,
-		HUD_TEXT, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_draw_hud_icon("rocket", center + Vector2(0, -10), 17, ink)
+	for i in range(3):
+		var a := rect.position + Vector2(6 + i * 5, 11)
+		canvas.draw_line(a, a + Vector2(3, -6), Color("9b651f"), 2, true)
+	var label_size := 11
+	while label_size > 8 and HangarAssets.font().get_string_size(
+			label, 0, -1, label_size).x > rect.size.x - 6:
+		label_size -= 1
+	_hud_text(Vector2(rect.position.x, center.y + 28), label, label_size,
+		ink, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)

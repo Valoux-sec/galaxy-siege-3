@@ -248,7 +248,7 @@ func _test_interaction() -> void:
 		if fuel_catalog != null else null
 	var fuel_art := Vector2.ZERO
 	if fuel_module != null:
-		for layer_value in HangarAssets.module_layers(fuel_module, 1):
+		for layer_value in HangarAssets.mounted_layers(fuel_module, 1):
 			var layer_map: Dictionary = layer_value as Dictionary
 			var layer_tex: Texture2D = layer_map.get("texture", null)
 			# Le châssis est la plus grande couche, mais ce n'est pas l'art.

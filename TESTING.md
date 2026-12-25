@@ -1,5 +1,36 @@
 # Galaxy Siege: Reborn — Stratégie et état des tests
 
+## Contrôles de la refonte du 25 décembre 2026
+
+Les 15 suites du projet ont réussi sur Windows sous Godot 4.7.2 avec
+5 099 contrôles. L'audit des niveaux valide 128 départs et chemins vers
+l'objectif, soit 2 048 contrôles au total. Le contrôle complémentaire
+effectue 442 vérifications. Il exerce les secours après écriture interrompue,
+les anciens profils, les 60 cabines, les montages et les points de tir
+des armes générées ainsi que les 365 variantes de niveau du catalogue.
+
+```sh
+godot --headless --path . res://tools/verify_reborn.tscn -- --verify-data
+godot --path . -- --render-screens=build/preview-fr --capture-language=fr
+```
+
+Les dossiers de capture doivent rester distincts des références historiques.
+Les écarts visuels dépassent les limites historiques pour le menu, la boutique,
+les réglages, le hangar et le vol. Les seuils de comparaison et les anciennes
+images de référence restent inchangés. Les tests de parcours couvrent les
+formats larges et les zones sûres simulées. Les contrôles Windows ne valident
+ni le rendu sur un appareil Android ni le ressenti en jeu.
+
+La commande suivante régénère les 80 pièces HD et les 11 châssis à partir
+des tracés Godot. Elle réécrit leurs PNG. Lancer ensuite un import Godot.
+
+```sh
+godot --headless --path . --script tools/build_module_plates.gd -- --verify-data
+godot --headless --path . --import
+```
+
+## Historique
+
 Date : 23 décembre 2026. Ce document décrit la stratégie de tests réelle du
 dépôt, les résultats observés et ce qui reste hors de portée des tests
 automatiques.

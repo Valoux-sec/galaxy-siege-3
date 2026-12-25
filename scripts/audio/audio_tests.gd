@@ -263,10 +263,7 @@ func _release_controller(controller: GameController) -> void:
 	## RefCounted module <-> canon : couper puis libérer comme --verify-game.
 	if controller == null:
 		return
-	var detached := controller.effects
 	controller.cleanup()
-	if detached != null and not detached.is_inside_tree():
-		detached.free()
 
 
 func _test_boss_music() -> void:

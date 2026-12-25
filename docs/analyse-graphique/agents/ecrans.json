@@ -1,0 +1,345 @@
+{
+  "screens": [
+    {
+      "route": "language_select",
+      "scene": "scenes/language_select.tscn",
+      "script": "scripts/menu/language_select_screen.gd",
+      "name_fr": "Choix de la langue",
+      "render": null,
+      "exists": false,
+      "width": null,
+      "height": null,
+      "capture_date": null,
+      "description": "Premier lancement : trois boutons EN / FR / RU (souris, tactile, clavier, manette). Le choix est appliqué et persisté, puis le routeur ouvre l'écran de chargement. Aucune capture publiée dans docs/."
+    },
+    {
+      "route": "loading",
+      "scene": "scenes/loading.tscn",
+      "script": "scripts/menu/loading_screen.gd",
+      "name_fr": "Écran de chargement",
+      "render": null,
+      "exists": false,
+      "width": null,
+      "height": null,
+      "capture_date": null,
+      "description": "Titre « Galaxy Siege: Reborn » en fondu sur fond sombre pendant 2 s ; préchargement du menu principal ; un clic, une touche ou Retour passe après 0,35 s. La vidéo loading.ogv a été retirée. Aucune capture publiée dans docs/."
+    },
+    {
+      "route": "main_menu",
+      "scene": "scenes/main_menu.tscn",
+      "script": "scripts/menu/main_menu_screen.gd",
+      "name_fr": "Menu principal",
+      "render": "renders/screens/main_menu.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Menu principal : logo « Galaxy Siege: Reborn », RECORDS, Trophies, Settings, bouton CONTINUE et niveau 1/128."
+    },
+    {
+      "route": "hangar",
+      "scene": "scenes/hangar.tscn",
+      "script": "scripts/hangar/hangar_screen.gd",
+      "name_fr": "Hangar",
+      "render": "renders/screens/hangar.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Hangar : grille du port 9×5 (13 cases au départ), stock, fiche du vaisseau (MODULES 3/13), boutons CONFIGS, SELL, LAUNCH, MAP, SHOP, SETTINGS."
+    },
+    {
+      "route": "map",
+      "scene": "scenes/map.tscn",
+      "script": "scripts/progression/map_screen.gd",
+      "name_fr": "Carte galactique",
+      "render": "renders/screens/map.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Carte : 128 niveaux sur 5 rangées (640 cellules), défilement continu ; planète sélectionnée ARCHYAMN, nom, danger O, coordonnées, cadre de focus et boutons OK / info / retour."
+    },
+    {
+      "route": "game",
+      "scene": "scenes/game.tscn",
+      "script": "scripts/game/game_screen.gd",
+      "name_fr": "Partie",
+      "render": "renders/screens/game.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Partie au niveau 1 : vaisseau, modules, ennemis, projectiles et HUD (carburant, capacité, modules, niveau du vaisseau, cristaux, pause)."
+    },
+    {
+      "route": "farm",
+      "scene": "scenes/farm.tscn",
+      "script": "scripts/farm/farm_screen.gd",
+      "name_fr": "Faille sans fin",
+      "render": "renders/screens/farm.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Faille sans fin : hub RIFT / DÉFI QUOTIDIEN, compteurs de runs et de butin, score, boutons BACK et LAUNCH."
+    },
+    {
+      "route": "shop",
+      "scene": "scenes/shop.tscn",
+      "script": "scripts/shop/shop_screen.gd",
+      "name_fr": "Boutique",
+      "render": "renders/screens/shop.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Boutique : groupes WEAPONS / SERVICES / PREMIUM, inventaire à gauche, fiche RIFLE GUN (prix, PV, portée, dégâts) et zone SELL."
+    },
+    {
+      "route": "craft",
+      "scene": "scenes/craft.tscn",
+      "script": "scripts/craft/craft_screen.gd",
+      "name_fr": "Atelier de fabrication",
+      "render": "renders/screens/craft.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Atelier : fabrication d'un module avec des cristaux R / G / B, ingénieurs impliqués 0/3, boutons de validation et de retour."
+    },
+    {
+      "route": "trophies",
+      "scene": "scenes/trophies.tscn",
+      "script": "scripts/menu/trophy_screen.gd",
+      "name_fr": "Trophées",
+      "render": "renders/screens/trophies.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Trophées : quatre trophées (Hunter 0/3, Rescuer 0/10, Builder 0/1, Huge gun 0/1), panneau de détail et flèches de navigation."
+    },
+    {
+      "route": "winroom",
+      "scene": "scenes/winroom.tscn",
+      "script": "scripts/menu/winroom_screen.gd",
+      "name_fr": "Salle de victoire",
+      "render": "renders/screens/winroom.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Fin de campagne : panneau CONGRATULATIONS! / Galaxy is saved, illustration de fin et fermeture."
+    },
+    {
+      "route": "details",
+      "scene": "scenes/details.tscn",
+      "script": "scripts/menu/details_screen.gd",
+      "name_fr": "Fiche de planète",
+      "render": "renders/screens/details.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Fiche de la planète ARCHYAMN : danger O, occupants (WHELP, health 1, damage 1, melee fighter), bouton retour."
+    },
+    {
+      "route": "records",
+      "scene": "scenes/records.tscn",
+      "script": "scripts/menu/records_screen.gd",
+      "name_fr": "Records",
+      "render": "renders/screens/records.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Records : meilleur score, niveau, essais, objectifs de carrière, statistiques de combat, bouton retour."
+    },
+    {
+      "route": "settings",
+      "scene": "scenes/settings.tscn",
+      "script": "scripts/settings/settings_screen.gd",
+      "name_fr": "Réglages",
+      "render": "renders/screens/settings.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Réglages : accueil, suppression, musique, effets, langue (EN), export et import de sauvegarde."
+    },
+    {
+      "route": "viewer",
+      "scene": "scenes/viewer.tscn",
+      "script": "scripts/viewer/viewer_ui.gd",
+      "name_fr": "Viewer interne",
+      "render": "renders/viewer-ui.png",
+      "exists": true,
+      "width": 1280,
+      "height": 720,
+      "capture_date": "2026-12-01",
+      "description": "Outil de visualisation interne : liste des scènes et aperçu du hangar de référence. Seule capture disponible, ancienne (étape 1) et hors format 820×480."
+    },
+    {
+      "route": "modules",
+      "scene": "scenes/module_lab.tscn",
+      "script": "scripts/viewer/module_lab.gd",
+      "name_fr": "Laboratoire des modules",
+      "render": "renders/screens/modules.png",
+      "exists": true,
+      "width": 820,
+      "height": 480,
+      "capture_date": "2026-12-23",
+      "description": "Route technique : planche des 20 types × niveaux, 347 modules, couches de dessin et aperçu détaillé du module sélectionné (CABIN niveau 1)."
+    },
+    {
+      "route": "generators",
+      "scene": "scenes/generator_lab.tscn",
+      "script": "scripts/viewer/generator_lab.gd",
+      "name_fr": "Laboratoire des générateurs",
+      "render": null,
+      "exists": false,
+      "width": null,
+      "height": null,
+      "capture_date": null,
+      "description": "Laboratoire de génération procédurale (outil interne). Aucune capture publiée dans docs/."
+    },
+    {
+      "route": "render",
+      "scene": "scenes/render.tscn",
+      "script": "scripts/render/render_all.gd",
+      "name_fr": "Scène de rendu CLI",
+      "render": null,
+      "exists": false,
+      "width": null,
+      "height": null,
+      "capture_date": null,
+      "description": "Scène utilitaire de captures automatiques (--render-screens, --render-game). Aucune capture propre publiée."
+    }
+  ],
+  "gallery": [
+    {
+      "rel": "renders/screens/map.png",
+      "caption": "Carte galactique (820×480) : planète ARCHYAMN sélectionnée, nom, danger O, coordonnées, boutons OK / info / retour.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/progress/map-level100.png",
+      "caption": "Carte au niveau 100 : planètes terminées et suivantes, défilement continu sur les 128 colonnes (capture de contrôle de la progression).",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/hangar.png",
+      "caption": "Hangar : grille du port 9×5, stock, fiche du vaisseau (3/13 modules), boutons CONFIGS, SELL, LAUNCH, MAP, SHOP, SETTINGS.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/modules/module-lab.png",
+      "caption": "Planche du laboratoire des modules : 20 types et 347 modules, couches de dessin, aperçu CABIN niveau 1 (2000×1700).",
+      "width": 2000,
+      "height": 1700
+    },
+    {
+      "rel": "renders/screens/modules.png",
+      "caption": "Laboratoire des modules en 820×480 : grille des types × niveaux et détail du module choisi.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/game.png",
+      "caption": "Partie au niveau 1 : vaisseau, tourelles, ennemis et HUD complet (carburant, capacité, modules, niveau, cristaux).",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/main_menu.png",
+      "caption": "Menu principal : logo, RECORDS, Trophies, Settings, bouton CONTINUE et progression 1/128.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/shop.png",
+      "caption": "Boutique : catalogue WEAPONS / SERVICES / PREMIUM, inventaire, fiche RIFLE GUN et zone SELL.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/craft.png",
+      "caption": "Atelier : assemblage d'un module à partir de cristaux R / G / B (ingénieurs 0/3).",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/details.png",
+      "caption": "Fiche de planète ARCHYAMN : danger O et occupants WHELP (health 1, damage 1).",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/trophies.png",
+      "caption": "Trophées : Hunter 0/3, Rescuer 0/10, Builder 0/1, Huge gun 0/1 et panneau de détail.",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "rel": "renders/screens/settings.png",
+      "caption": "Réglages : accueil, suppression, musique, effets, langue EN, export et import de sauvegarde.",
+      "width": 820,
+      "height": 480
+    }
+  ],
+  "summary": {
+    "routes_total": 18,
+    "rendered_screens_820x480": 13,
+    "screens_with_any_capture": 14,
+    "missing_captures": ["language_select", "loading", "generators", "render"],
+    "viewport": {
+      "width": 820,
+      "height": 480,
+      "note": "Stage de référence commun (App.STAGE_SIZE), comme le SWF d'origine ; les rendus courants docs/renders/screens sont tous en 820×480 et datent du 2026-12-23."
+    },
+    "cadrage": {
+      "bureau": "Étirement horizontal autorisé jusqu'à +8 % au-delà de 16:9, sinon proportions conservées (bandes possibles).",
+      "mobile": "Étirement jusqu'à +60 % ou largeur logique étendue sans étirement (20:9, 21:9) ; le fond reste plein écran et le HUD est replié dans la zone sûre.",
+      "scripts": "scripts/ui/stage_layout.gd (apply_in_rect, fit_extended) ; textes rasterisés à l'échelle réelle (oversampling)."
+    },
+    "safe_area_android": {
+      "garde_coins": "6 % du petit côté écran quand le stage touche le haut et le bas (téléphones 16:9 et plus larges) ; un stage 4:3 en bandes garde son cadrage.",
+      "sondage": "Zone sûre relue toutes les 0,5 s sur Android uniquement (rotation, barres système).",
+      "ecrans": "10 écrans via SafeAreaScreen : details, settings, winroom, trophies, map, records, shop, main_menu, craft, game ; le hangar a son propre repli (hangar_screen.gd).",
+      "principe": "Fond plein écran ; overlay interactif et vue de base repliés ensemble dans le stage sûr (android_safe_area.gd, safe_area_screen.gd)."
+    },
+    "pattern_3_fichiers": {
+      "principe": "geometry (nombres + accès Data/ui/<écran>.json), skin (dessin statique sans état), overlay (état, entrées, actions) ; fichiers *_hud_layout.gd pour le HUD.",
+      "ecrans_decoupes": ["mainMenu", "settings", "trophyRoom", "winroom", "details", "recordsRoom", "craft", "mapScene", "gameHud", "shop"],
+      "reste_a_decouper": ["hangar (hangar_overlay.gd garde le dessin ; geometry et responsive_geometry existent)"],
+      "geometrie_json": "11 fichiers Data/ui/*.json : craft, details, gameHud, hangar, mainMenu, mapScene, recordsRoom, settings, shop, trophyRoom, winroom."
+    },
+    "langues": {
+      "langues": ["EN (default)", "FR", "RU"],
+      "textes_jeu": 146,
+      "libelles_ui": 386,
+      "libelles_ux": 101,
+      "note": "146 clés de textes par langue (texts.json + texts_fr.json), 386 libellés UI × 3 langues et 101 libellés UX × 3 langues. Premier lancement : language_select → loading (2 s) → main_menu."
+    },
+    "controles": {
+      "ui_geometry": "69 contrôles, 0 échec",
+      "screens": "694 contrôles, 0 échec",
+      "hangar_ui": "351 contrôles, 0 échec",
+      "map_navigation": "123 contrôles, 0 échec"
+    },
+    "autres_captures_disponibles": [
+      "renders/screens/records.png (820×480)",
+      "renders/screens/winroom.png (820×480)",
+      "renders/screens/farm.png (820×480)",
+      "renders/progress/map-start.png, map-level30.png, map-final.png (820×480)",
+      "renders/hangar/hangar-demo.png, hangar-catalogue.png (820×480)",
+      "renders/responsive/mobile/map.png, mobile/hangar.png (1600×720)",
+      "renders/responsive/desktop/map.png (1600×900)",
+      "renders/responsive/tablet/map.png (1180×820)"
+    ]
+  }
+}

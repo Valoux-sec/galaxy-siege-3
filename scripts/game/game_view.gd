@@ -44,6 +44,9 @@ const PLAN_WEAPON := 8
 ## Couche du kit 60/61/62 : le groupe est dessiné une fois par `TURRET_KIT.draw`
 ## au premier calque rencontré (ordre z du plan : foyer, canons, socle, effets).
 const PLAN_KIT := 16
+const PLAN_PIVOT := 32
+const PLAN_ROTOR := 64
+const EQUIPMENT := preload("res://scripts/hangar/equipment.gd")
 ## Fenêtre maximale (en pas de jeu) du télégraphe de chargement des tourelles
 ## 60/61/62 : l'anneau du kit apparaît quand la cible est acquise et que le
 ## tir est proche. La fenêtre vaut la moitié du cooldown, plafonnée à 16 frames
@@ -208,6 +211,8 @@ func _draw() -> void:
 	if controller == null:
 		return
 	_draw_background()
+	# Contraste constant derrière les projectiles, quelle que soit la nébuleuse.
+	draw_rect(Rect2(-backdrop_margin, 0, _frame_width(), 480), Color("020e2559"))
 	_draw_terrain()
 	_draw_environment()
 	_draw_boss_background()
@@ -659,27 +664,24 @@ func _ensure_planets() -> void:
 	_planet_seed = seed_value
 	_planets.clear()
 	var rng := AS3Random.new(seed_value)
-	for index in range(5):
-		var texture_id := 28 + index % 3
+	# Une planète dominante et deux satellites sur des bandes espacées.
+	# La dérive verticale est commune. Les centres ne se superposent plus
+	# au lancement, même aux niveaux où les cinq tirages étaient groupés.
+	var left := rng.rnd() < 0.5
+	for index in range(3):
+		var texture_id := 28 + (index + absi(seed_value) % 3) % 3
 		var planet_texture := HangarAssets.texture(texture_id)
 		var natural := Vector2(110, 110)
 		if planet_texture != null:
-			# Taille logique : les planètes de fond sont en HD (4x pour Space_p1, 8x pour Space_p2/p3).
 			natural = HangarAssets.display_size(planet_texture)
-		# Les trois planètes de fond ont la même base redessinée en trois
-		# palettes et variations (anneau, tempête, calotte). On garde les
-		# mêmes tirages que l'ancienne teinte pour ne pas déplacer les
-		# positions et les échelles : seules la transparence et la couleur
-		# naturelle de l'image changent.
-		rng.rnd()
-		rng.rnd()
-		var alpha_value := 0.70 + rng.rnd() * 0.14
+		var x := 191.0 + index * 221.0 + rng.rnd() * 36.0
+		var base := Vector2(x if left else 820 - x, 70 + rng.rnd() * 335)
 		_planets.append({
 			"texture": texture_id,
-			"base": Vector2(float(rng.g() % 820), float(rng.g() % 480)),
-			"scale": 0.3 + rng.rnd() * 0.75,
+			"base": base,
+			"scale": [1.18, 0.33, 0.68][index],
 			"size": natural,
-			"tint": Color(1.0, 1.0, 1.0, alpha_value),
+			"tint": Color(0.83, 0.9, 1.0, 0.68 if index == 0 else 0.52),
 		})
 
 
@@ -711,6 +713,10 @@ static func terrain_atlas_texture_id(terrain: TerrainGenerator) -> int:
 static func terrain_atlas_crop(terrain_index: int) -> Vector2:
 	## Décalage de rognage de l'atlas (voir TERRAIN_ATLAS_CROPS), borné comme
 	## l'index du tileset.
+	var texture_id := int(PALETTES.TILESET_TEXTURE_IDS[clampi(terrain_index,0,3)])
+	var sheet := HangarAssets.texture(texture_id)
+	if sheet != null and sheet.has_meta("terrain_banks"):
+		return Vector2.ZERO
 	return TERRAIN_ATLAS_CROPS[clampi(terrain_index, 0,
 		TERRAIN_ATLAS_CROPS.size() - 1)] as Vector2
 
@@ -742,6 +748,8 @@ func _variation_atlas(atlas: Texture2D) -> Texture2D:
 	## l'alpha et les cadres ne changent pas.
 	if atlas == null:
 		return null
+	if atlas.has_meta("terrain_banks"):
+		return atlas
 	if _terrain_variation_cache.has(atlas):
 		return _terrain_variation_cache[atlas] as Texture2D
 	var source := atlas.get_image()
@@ -824,7 +832,9 @@ func _draw_terrain() -> void:
 		return
 	var drawn_atlas: Texture2D = _variation_atlas(atlas)
 	var tile_half := Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0)
-	var tile_tint := terrain_tint(int(controller.state.level_number))
+	var banks := int(atlas.get_meta("terrain_banks",1))
+	var sector := terrain_tint(int(controller.state.level_number))
+	var tile_tint := Color.WHITE.lerp(sector,0.24) if banks>1 else sector.darkened(0.32)
 	var extended := backdrop_margin > 0.0
 	var revision := terrain.render_revision
 	# Les variantes d'autotile et les bords décoratifs ne dépendent que du
@@ -855,7 +865,7 @@ func _draw_terrain() -> void:
 			var frame_size := Vector2.ONE * (TERRAIN_TILE_SOURCE * terrain_atlas_zoom(atlas))
 			var dest_scale := Vector2(TILE_DRAW / frame_size.x, TILE_DRAW / frame_size.y)
 			var atlas_bounds := Rect2(Vector2.ZERO, atlas.get_size())
-			for frame in range(16):
+			for frame in range(16*banks):
 				var source := terrain_source_rect(frame, frame_size, crop)
 				var visible_source := source.intersection(atlas_bounds)
 				if visible_source.size.x <= 0.0 or visible_source.size.y <= 0.0:
@@ -879,6 +889,10 @@ func _draw_terrain() -> void:
 				if variant < 0 or variant >= 255:
 					continue
 				var frame := clampi(variant, 0, 15)
+				# Les six régions partagent leur bord avec leurs voisines. Leur
+				# position dépend du monde, jamais du défilement de la caméra.
+				if banks==6:
+					frame += 16*(posmod(cell_x,2)+2*posmod(cell_y,3))
 				var info: Variant = frame_data[frame]
 				if info == null:
 					continue
@@ -2063,15 +2077,10 @@ func _draw_ship_body() -> void:
 
 
 func _draw_shield_fields() -> void:
-	## Champ de force permanent des modules 20/40. Il réutilise l'arc
-	## `Module_shield_f` (111) de l'APK, répété autour du rayon de protection :
-	## la texture regarde vers +x, chaque segment est donc tourné vers
-	## l'extérieur. La pulsation et le scintillement suivent les frames de
-	## simulation, ce qui rend l'animation reproductible dans les rendus.
+	## Le motif circulaire remplace les 12 ou 16 sprites de chaque bouclier.
 	if controller == null or controller.ship == null:
 		return
 	var frames := float(controller.state.time_frames)
-	var texture := HangarAssets.texture(111)
 	for value in controller.ship.modules:
 		var module := value as GameShipModule
 		if module == null or not module.alive or not module.is_shield:
@@ -2090,33 +2099,17 @@ func _draw_shield_fields() -> void:
 		var breathe := 1.0 + (0.022 + 0.025 * (1.0 - ratio)) \
 			* sin(frames * 0.075 + phase)
 		var field_radius := radius * breathe
-		# Voile intérieur : deux disques légers donnent l'épaisseur du champ
-		# sans masquer les modules.
-		draw_circle(center, field_radius,
-			Color(0.32, 0.66, 1.0, 0.028 + 0.045 * ratio), true, -1.0, true)
-		draw_circle(center, field_radius * 0.78,
-			Color(0.22, 0.5, 0.95, 0.02 + 0.03 * ratio), true, -1.0, true)
-		if texture != null:
-			var segments := 12 if radius < 60.0 else 16
-			var tangent := TAU * field_radius / float(segments)
-			var segment_scale := clampf(tangent / 64.0 * 1.25, 0.18, 0.9)
-			var spin := frames * 0.009
-			var base_alpha := 0.18 + 0.42 * ratio
-			var segment_rect := _texture_rect(texture)
-			var segment_vector := Vector2(segment_scale, segment_scale)
-			var shimmer_time := frames * 0.11 + phase
-			for index in range(segments):
-				var angle := TAU * float(index) / float(segments) + spin
-				var at := center + Vector2.RIGHT.rotated(angle) * field_radius
-				var shimmer := 0.7 + 0.3 * sin(shimmer_time + float(index) * 2.1)
-				draw_set_transform(at, angle, segment_vector)
-				draw_texture_rect(texture, segment_rect, false,
-					Color(0.62, 0.88, 1.0, base_alpha * shimmer))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		# Balayage brillant : un arc partiel tourne lentement autour du champ.
-		var sweep := fposmod(frames * 0.02 + phase, TAU)
-		draw_arc(center, field_radius * 0.985, sweep, sweep + PI * 0.7, 24,
-			Color(0.78, 0.95, 1.0, 0.10 + 0.22 * ratio), 1.5, true)
+		var color := EQUIPMENT.color(module.type_id,module.level)
+		var reduced := controller.reduced_effects
+		draw_circle(center,field_radius,Color(color,0.03+ratio*0.035),true,-1.0,true)
+		var speed := 0.0065 if module.type_id==20 else -0.009
+		var spin := 0.0 if reduced else frames*speed+phase
+		_draw_texture_centered(EQUIPMENT.spark(6 if module.type_id==20 else 7),
+			center,spin,Vector2.ONE*(field_radius/22.0),Color(1,1,1,0.14+ratio*0.28))
+		if not reduced:
+			var sweep := fposmod(frames*speed*2.7+phase,TAU)
+			draw_arc(center,field_radius*0.98,sweep,sweep+PI*0.52,18,
+				Color(color.lightened(0.45),0.12+ratio*0.30),1.6,true)
 
 
 func _should_draw_rocket_layer(module: GameShipModule, layer: Dictionary) -> bool:
@@ -2172,11 +2165,11 @@ func _draw_support_wings() -> void:
 					continue
 				var offset := layer.get("offset", Vector2.ZERO) as Vector2
 				var scale_value := layer.get("scale", Vector2.ONE) as Vector2
-				if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
-					continue
 				if module.is_shooter and bool(layer.get("weapon", false)) \
 						and module.gun != null:
 					var weapon_angle := module.gun.angle
+					if not layer.get("pivot",false) and not layer.get("rocket",false):
+						offset.x += _visual_recoil(module)
 					_draw_texture_centered(texture,
 						screen + offset.rotated(weapon_angle), weapon_angle,
 						scale_value, wing_tint)
@@ -2284,17 +2277,13 @@ func _draw_grabbers() -> void:
 			if HangarAssets.grabber_uses_drone(module.level):
 				_draw_grabber_flame(claw_screen, heading, entry_slot)
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
-			var claw := _grabber_claw_texture(module.level, phase == "retract")
-			if claw != null:
-				# La pince fournie du niveau 1 est réduite de moitié, comme au
-				# hangar. Son PNG ouvre vers +x, comme `heading` : aucune
-				# correction d'angle, sinon la mâchoire vise 90° à côté de la
-				# ressource. La couche statique du hangar suit la même règle :
-				# `MODULE_ART_ROTATION` seul, jamais de -90° en plus.
-				# Les drones 2-3 utilisent leur propre art HD, à l'échelle 1.
-				var claw_scale := HangarAssets.grabber_claw_scale(module.level)
-				_draw_texture_centered(claw, claw_screen, heading,
-					claw_scale, Color(1, 1, 1, 1))
+			var closed := phase == "retract"
+			var claw := EQUIPMENT.texture(25,module.level,1 if closed else 2)
+			var claw_scale := Vector2.ONE
+			if claw == null:
+				claw = _grabber_claw_texture(module.level,closed)
+				claw_scale = HangarAssets.grabber_claw_scale(module.level)
+			_draw_texture_centered(claw,claw_screen,heading,claw_scale,Color.WHITE)
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
@@ -2557,9 +2546,6 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 			continue
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
-		# La barre de PV est dessinée séparément et ne fait pas partie du module.
-		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
-			continue
 		# Les canons dépassent du châssis ; le réacteur se cale sur la coque,
 		# pas sur la tourelle (la couche porte désormais l'angle de visée).
 		if bool(layer.get("weapon", false)):
@@ -2584,6 +2570,12 @@ func _player_fuel_ratio() -> float:
 		return 1.0
 	return clampf(controller.ship.current_fuel
 		/ float(maxi(1, controller.ship.total_fuel)), 0.0, 1.0)
+
+
+func _visual_recoil(module: GameShipModule) -> float:
+	# La bouche physique ne bouge pas. Le guide mécanique borne le recul visible.
+	var limit := minf(6.0,maxf(1.0,module.gun.shoot_point*0.21))
+	return clampf(module.gun.recoil*0.42,-limit,limit*0.22)
 
 
 func _draw_module(module: GameShipModule, plan_override: Variant = null) -> void:
@@ -2652,16 +2644,29 @@ func _draw_module(module: GameShipModule, plan_override: Variant = null) -> void
 			# `rocket` du lance-roquettes (placé en (0,0) dans Gun.as) ne subit
 			# pas ce recul.
 			var recoil := 0.0
-			if module.gun != null and not (flags & PLAN_ROCKET):
-				recoil = module.gun.recoil
+			if module.gun != null and not (flags & (PLAN_ROCKET | PLAN_PIVOT)):
+				recoil = _visual_recoil(module)
+			# La roquette glisse sur les rails pendant la seconde moitié du
+			# rechargement. Sa disponibilité et la cadence restent simulées.
+			if flags & PLAN_ROCKET and not controller.reduced_effects:
+				var reload_ratio := clampf(2.0 * module.current_delay / maxf(1.0,module.delay),0.0,1.0)
+				offset.x -= reload_ratio * 6.0
+				scale_value *= 1.0 - reload_ratio*0.14
 			var weapon_offset := offset + Vector2(recoil, 0.0)
 			_draw_texture_centered_pre(texture, rect,
 				screen + weapon_offset.rotated(weapon_angle),
 				weapon_angle, scale_value, tint)
 		else:
+			var rotation_value := float(entry[4]) + art_rotation
+			if flags & PLAN_ROTOR and not controller.reduced_effects:
+				var spin := -0.024 if module.type_id==40 else 0.018
+				rotation_value += frames * spin * (1.0+module.level*0.025)
+				scale_value *= 1.0 + 0.045*sin(frames*0.11+module.cell.x)
+			if flags & PLAN_BUTTON and not controller.reduced_effects:
+				scale_value *= 1.0 + 0.025*sin(frames*0.09+module.cell.y)
 			_draw_texture_centered_pre(texture, rect,
 				screen + offset.rotated(art_rotation),
-				float(entry[4]) + art_rotation, scale_value, tint)
+				rotation_value, scale_value, tint)
 	var ratio := clampf(float(module.hp) / float(maxi(1, module.max_hp)), 0.0, 1.0)
 	if ratio < 0.999:
 		_draw_module_health(module, screen, ratio)
@@ -2736,7 +2741,7 @@ func _draw_module_health(module: GameShipModule, screen: Vector2,
 
 
 func _draw_laser_charges() -> void:
-	## Le Laser chargé (niveaux 6 à 10) accumule son énergie à la bouche avant
+	## Le Laser chargé (niveaux 6 à 20) accumule son énergie à la bouche avant
 	## le faisceau. Le cercle se ferme et grossit avec `laserCharge`.
 	if controller == null or controller.ship == null:
 		return
@@ -2837,7 +2842,7 @@ func _draw_projectiles() -> void:
 		if projectile.kind == "rail":
 			# Railgun : trait bleu-blanc très fin, avec un halo et une traînée.
 			var direction := Vector2.RIGHT.rotated(projectile.rotation)
-			var tail := screen - direction * minf(projectile.rail_distance, 48.0)
+			var tail := screen - direction * minf(projectile.rail_distance, 38.0 + projectile.level*1.35)
 			draw_line(tail, screen, Color(0.12, 0.45, 1.0, 0.22), 10.0, true)
 			draw_line(tail, screen, Color(0.35, 0.85, 1.0, 0.72), 4.0, true)
 			draw_line(tail, screen, Color(0.92, 1.0, 1.0, 0.98), 1.6, true)
@@ -2865,7 +2870,7 @@ func _draw_projectiles() -> void:
 					var segment := to - from
 					var normal := Vector2(-segment.y, segment.x).normalized()
 					var mid := from + segment * 0.5 \
-						+ normal * sin(float(projectile.lifetime) * 1.3 + float(index) * 2.1) * 9.0
+						+ normal * sin(float(projectile.lifetime) * 1.3 + float(index) * 2.1) * (4.0+0.27*projectile.level)
 					draw_line(from, mid, Color(0.45, 0.25, 1.0, 0.22 * pulse), 9.0, true)
 					draw_line(mid, to, Color(0.45, 0.25, 1.0, 0.22 * pulse), 9.0, true)
 					draw_line(from, mid, Color(0.45, 0.85, 1.0, 0.78 * pulse), 3.0, true)
@@ -2876,8 +2881,9 @@ func _draw_projectiles() -> void:
 					# cible, orienté sur le segment (la queue suit l'éclair).
 					var orb_t := clampf(orb_wave * float(segment_count) - float(index),
 						0.0, 1.0)
-					var orb_at := from.lerp(to, 0.06 + 0.8 * orb_t)
-					var kit_orb := int(projectile.owner_type) == 62 \
+					var along := clampf(orb_t*2.0,0.0,2.0)
+					var orb_at := from.lerp(mid,along) if along<=1.0 else mid.lerp(to,along-1.0)
+					var kit_orb := int(projectile.owner_type) == 62 and orb_t>0.0 and orb_t<1.0 \
 						and TURRET_KIT.draw_effect(self, "tesla_projectile", orb_at,
 							segment.angle(), 0.85 + 0.25 * pulse,
 							clampf(0.75 + 0.25 * pulse, 0.0, 1.0))
@@ -2885,72 +2891,70 @@ func _draw_projectiles() -> void:
 						draw_circle(to, 3.0, Color(0.8, 0.95, 1.0, 0.85 * pulse), true, -1.0, true)
 			continue
 		if projectile.kind == "rocket":
-			# Roquette HD du niveau (20 PNG distincts du kit lance-roquettes) :
-			# le PNG contient déjà l'échelle du niveau. La flamme des niveaux
-			# 2 à 20 est un calque séparé dessiné derrière, aligné sur la tuyère.
-			var texture := HangarAssets.rocket_art(projectile.level, true)
-			if texture != null:
-				# La texture est en haute résolution : rocket_hd_factor ramène
-				# l'échelle du projectile (calibrée sur la largeur de référence).
-				var hd := HangarAssets.rocket_hd_factor(projectile.level)
-				var scale_value := projectile.scale * hd
-				var rocket_width := texture.get_size().x * scale_value
-				var flame := HangarAssets.rocket_flame_art() \
-					if HangarAssets.rocket_has_flame(projectile.level) else null
-				if flame != null and rocket_width > 0.0:
-					var direction := Vector2.RIGHT.rotated(projectile.rotation)
-					var flame_scale := rocket_width \
-						* HangarAssets.ROCKET_FLAME_LENGTH_RATIO / flame.get_size().x
-					var flame_length := flame.get_size().x * flame_scale
-					# Les 20 roquettes du kit alignent leur tuyère au bord gauche
-					# recadré : la table d'ancrage colle la flamme à la tuyère réelle.
-					var tail_offset := (texture.get_size().x * 0.5 \
-						- HangarAssets.rocket_tail_anchor(projectile.level)) * scale_value
-					var overlap := rocket_width \
-						* HangarAssets.ROCKET_FLAME_OVERLAP_RATIO
-					var flame_center := screen - direction \
-						* (tail_offset + flame_length * 0.5 - overlap)
-					draw_set_transform(flame_center, projectile.rotation,
-						Vector2(flame_scale, flame_scale))
-					draw_texture_rect(flame, Rect2(-flame.get_size() / 2.0,
-						flame.get_size()), false,
-						Color(1, 1, 1, projectile.alpha))
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				_draw_texture_centered(texture, screen, projectile.rotation,
-					Vector2(scale_value, scale_value),
-					Color(1, 1, 1, projectile.alpha))
-		else:
-			var kit_scatter := false
-			if int(projectile.owner_type) == 61 and not projectile.is_enemy:
-				# Balle de Scatter Cannon (61) : boule de feu du kit dans l'axe du
-				# tir, avec la traînée orangée ; repli texture 82 si le kit manque.
-				var kit_direction := Vector2.RIGHT.rotated(projectile.rotation)
-				draw_line(screen - kit_direction * 10.0, screen,
-					Color(1.0, 0.55, 0.28, 0.28 * projectile.alpha), 2.6, true)
-				kit_scatter = TURRET_KIT.draw_effect(self, "scatter_projectile",
-					screen, projectile.rotation, 1.0, projectile.alpha)
-			if not kit_scatter:
-				# Trame alignée sur la couleur de la tourelle : Laser 1-5 rouge (0),
-				# Laser 6-20 bleu (1, feu de bouche ; le faisceau est dessiné à part),
-				# ALIENGUN rouge (0), Plasma vert (5), arme artisanale violette (2),
-				# Riffle rouge-orangé (0).
-				var texture := HangarAssets.texture(82, projectile_frame(projectile))
-				if texture != null:
-					var size := _texture_size(texture)
-					var stretch := projectile.stretch
-					var direction := Vector2.RIGHT.rotated(projectile.rotation)
-					var tail_length := 9.0 + projectile.scale * 6.0 \
-						+ 2.5 * sin(float(projectile.lifetime) * 0.9)
-					var trail_color := Color(1.0, 0.45, 0.35, 0.26 * projectile.alpha) \
-						if projectile.is_enemy \
-						else Color(0.62, 0.9, 1.0, 0.24 * projectile.alpha)
-					draw_line(screen - direction * tail_length, screen, trail_color, 2.6, true)
-					draw_set_transform(screen, projectile.rotation,
-						Vector2(projectile.scale * stretch, projectile.scale))
-					var tint := Color(1, 0.62, 0.52, projectile.alpha) if projectile.is_enemy \
-						else Color(1, 1, 1, projectile.alpha)
-					draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_draw_missile(projectile,screen)
+			continue
+		if not projectile.is_enemy and _draw_player_bolt(projectile,screen):
+			continue
+		var texture := HangarAssets.texture(82,projectile_frame(projectile))
+		if texture != null:
+			var direction := Vector2.RIGHT.rotated(projectile.rotation)
+			draw_line(screen-direction*(9.0+projectile.scale*6.0),screen,
+				Color(1.0,0.45,0.35,0.26*projectile.alpha),2.6,true)
+			var tint := Color(1,0.62,0.52,projectile.alpha) if projectile.is_enemy \
+				else Color(1,1,1,projectile.alpha)
+			_draw_texture_centered(texture,screen,projectile.rotation,
+				Vector2(projectile.scale*projectile.stretch,projectile.scale),tint)
+
+
+func _draw_player_bolt(p: GameProjectile, at: Vector2) -> bool:
+	var slot := -1
+	match p.owner_type:
+		10: slot=0
+		15: slot=1
+		35: slot=2
+		36: slot=3
+		50: slot=4
+		61: slot=9
+		_: return false
+	# Les cinq variantes avancées sont groupées par rang sur la même planche.
+	if p.level>5 and slot!=1:
+		var column := 4 if slot==9 else maxi(0,slot-1)
+		slot = 10 + 5*clampi((p.level-6)/5,0,2) + column
+	var sprite := EQUIPMENT.spark(slot)
+	if sprite == null:
+		return false
+	var weight := clampf(0.57+p.level*0.017+sqrt(maxf(p.scale,0.0))*0.09,0.6,1.17)
+	var size := Vector2(weight,weight)
+	if p.bullet_type==1:
+		# La queue du trait part exactement de la bouche à la première image.
+		size.x=GameProjectile.laser_beam_half_length(p.scale,p.stretch)/25.0
+	elif p.owner_type==36 and not controller.reduced_effects:
+		size *= 1.0+sin(p.lifetime*0.44)*0.07
+	elif p.owner_type==61:
+		size *= 0.78
+	_draw_texture_centered(sprite,at,p.rotation,size,Color(1,1,1,p.alpha))
+	return true
+
+
+func _draw_missile(p: GameProjectile, at: Vector2) -> void:
+	# La même charge quitte le berceau. Allumage lié au départ, puis la flamme
+	# suit la direction du corps et se raccourcit si le propulseur s'éteint.
+	var missile := EQUIPMENT.texture(30,p.level,2)
+	var lift := clampf(float(p.lifetime)/6.0,0.0,1.0)
+	var size := lerpf(1.0,0.57+0.009*p.level,lift)*maxf(p.scale,0.0)
+	var direction := Vector2.RIGHT.rotated(p.rotation)
+	var tint := Color(1,1,1,p.alpha)
+	if missile==null:
+		var old := HangarAssets.rocket_art(p.level,true)
+		_draw_texture_centered(old,at,p.rotation,Vector2.ONE*p.scale*HangarAssets.rocket_hd_factor(p.level),tint)
+		return
+	var length := size*(0.36+minf(0.22,p.velocity.length()*0.03))
+	if not controller.reduced_effects:
+		length *= 1.0+0.11*sin(p.lifetime*0.87)
+	var tail := 17.0*(.90+float((p.level-1)/5)*.06)
+	var flame := at-direction*(tail*size+length*22.0)
+	_draw_texture_centered(EQUIPMENT.spark(8),flame,p.rotation,Vector2(length,size*0.72),tint)
+	_draw_texture_centered(missile,at,p.rotation,Vector2.ONE*size,tint)
 
 
 func _draw_effects() -> void:
@@ -2967,6 +2971,16 @@ func _draw_effects() -> void:
 		if screen.x < -margin - backdrop_margin or screen.y < -margin \
 				or screen.x > 820.0 + margin + backdrop_margin \
 				or screen.y > 480.0 + margin:
+			continue
+		if effect.shot_family>0 and effect.kit_effect.is_empty():
+			var intensity := clampf(effect.alpha,0.0,1.0)
+			var power := clampf(0.38+effect.shot_level*0.016,0.4,0.92)
+			var hue := EQUIPMENT.color(effect.shot_family,effect.shot_level)
+			if controller.reduced_effects:
+				power *= 0.68
+			var flash_size := Vector2(power*(0.6+intensity*0.56),power*intensity)
+			_draw_texture_centered(EQUIPMENT.spark(5),screen,effect.rotation,flash_size,
+				Color(hue.lightened(0.24),intensity))
 			continue
 		if not effect.kit_effect.is_empty():
 			# Effet partagé du kit (flash de bouche, explosion) : ancre fixée
@@ -3096,12 +3110,12 @@ func _build_module_plan(layers: Array) -> Array:
 			flags |= PLAN_WEAPON
 		if bool(layer.get("kit", false)):
 			flags |= PLAN_KIT
+		if layer.get("pivot", false):
+			flags |= PLAN_PIVOT
+		if layer.get("rotor", false):
+			flags |= PLAN_ROTOR
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
-		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
-		# on la remplace par une barre dynamique.
-		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
-			continue
 		plan.append([0, texture, _texture_rect(texture), offset,
 			float(layer.get("rotation", 0.0)), scale_value, flags,
 			int(layer.get("grabber_slot", -1))])
@@ -3109,7 +3123,7 @@ func _build_module_plan(layers: Array) -> Array:
 
 
 func _layers_entry_for(module: GameShipModule) -> Array:
-	## `HangarAssets.module_layers` duplique le tableau mis en cache : on garde
+	## Le plan partage les textures de la composition. On garde
 	## ici la référence tant que la source du module et le niveau de base n'ont
 	## pas changé (mêmes entrées que `HangarAssets._generated_key`).
 	if module == null or module.source == null:
@@ -3130,7 +3144,7 @@ func _layers_entry_for(module: GameShipModule) -> Array:
 				and int(entry[5]) == range_value \
 				and int(entry[6]) == bullets:
 			return entry
-	var layers := HangarAssets.module_layers(source, base)
+	var layers := HangarAssets.mounted_layers(source, base)
 	# Toute nouvelle liste de couches invalide le bas visuel mémorisé.
 	_module_bottom_cache.erase(key)
 	_engine_modules_valid = false

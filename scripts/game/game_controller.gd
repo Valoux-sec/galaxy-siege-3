@@ -793,7 +793,10 @@ func cleanup() -> void:
 	enemies = null
 	level = null
 	farm_result.clear()
-	# Détacher le système d'effets : le nœud est libéré par l'écran juste après.
+	# Le nœud de secours n'a pas de parent. Quand un écran a fourni son
+	# propre nœud, il reste responsable de sa durée de vie, même hors arbre.
+	if is_instance_valid(effects) and effects.get_parent() == null:
+		effects.free()
 	effects = null
 	module_hit_events.clear()
 	objective_events.clear()

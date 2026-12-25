@@ -2,11 +2,8 @@ class_name HangarAssets
 extends RefCounted
 ## Chargement et composition des visuels du hangar.
 ##
-## Les cellules, liens et cabines sont les textures FFDec d'origine ; les
-## boutons utilisent les PNG HD de `assets/sprites/hd_buttons` quand ils
-## existent, avec repli sur la texture FFDec.
-## Les armes, réservoirs et boucliers passent par les générateurs de l'étape 2
-## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
+## Toutes les vues partagent la composition des modules. Les parties
+## articulées et le niveau de carburant sont animés séparément en vol.
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
 ## Kit de calques des tourelles 60/61/62 : progression par niveau (pièces
@@ -16,23 +13,20 @@ const TURRET_KIT := preload("res://scripts/game/turret_kit.gd")
 ## Version complète OFL de Days (350 glyphes, accents français) : l'extrait
 ## de l'APK n'avait que 155 glyphes, sans é, è, à, ç ni guillemets.
 const FONT_PATH := "res://assets/fonts/DaysOne-Regular.ttf"
-# Base de module personnalisée : le fichier source est le grand PNG du dépôt
-# (1040×1000, rapport exact 52:50, coins vifs), tandis que les données
-# d'origine pointent vers le sprite FFDec 52 x 50.
-const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
-const BASE_LEVEL_PATH := "res://assets/sprites/baseniveau%d.png"
+# Coques générées à partir des tracés de module_art.gd.
+const ART := preload("res://scripts/hangar/module_art.gd")
+const EQUIPMENT := preload("res://scripts/hangar/equipment.gd")
+const BASE_OVERRIDE_PATH := "res://assets/sprites/reborn_hull_01.png"
+const BASE_LEVEL_PATH := "res://assets/sprites/reborn_hull_%02d.png"
 const BASE_LEVEL_MIN := 2
 const BASE_LEVEL_MAX := 10
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
-# Les châssis 1 à 10 (base.png et baseniveau2..10.png, sources 1040×1000
-# générées par tools/build_module_bases.py) sont affichés à 3× dans
-# l'atelier des modules : on les garde tous à 3× l'empreinte FFDec
-# (156×150) avec mipmaps, et le hangar les réduit à 52×50 au dessin.
+# Les dix coques sont réduites à trois fois leur empreinte de 52 × 50.
 const BASE_LEVEL_TEXTURE_SIZE := Vector2i(156, 150)
-# Coque alien fournie : le PNG 1024×1024 remplace le sprite FFDec
+# Coque alien. Le PNG 1024×1024 remplace le sprite FFDec
 # Module_alienBase 53×53. Comme les châssis 44, elle est gardée à 3×
 # (159×159) avec mipmaps et dessinée à 53×53.
-const ALIEN_BASE_OVERRIDE_PATH := "res://assets/sprites/basealien.png"
+const ALIEN_BASE_OVERRIDE_PATH := "res://assets/sprites/reborn_hull_00.png"
 const ALIEN_BASE_TEXTURE_SIZE := Vector2i(53, 53)
 const ALIEN_BASE_CACHE_SIZE := ALIEN_BASE_TEXTURE_SIZE * 3
 # Module détruit personnalisé : le grand PNG du dépôt remplace le sprite FFDec
@@ -97,7 +91,7 @@ const ROCKET_MODULE_MIN_WIDTH_RATIO := 0.9
 const ROCKET_PROJECTILE_REFERENCE_WIDTH := 64.0
 # Réservoirs fournis pour les niveaux 1 à 10 : l'image remplace le contenu du
 # réservoir, sur le châssis de module habituel. Le verre du tube est
-# transparent ; un fond sombre et un liquide marron masqués sur le verre sont
+# transparent ; un fond sombre et un liquide ambré masqués sur le verre sont
 # dessinés derrière l'image, et le niveau du liquide suit le carburant restant.
 const FUEL_TANK_LEVEL_MAX := 10
 const FUEL_TANK_PATH := "res://assets/sprites/fuellevel%d.png"
@@ -108,10 +102,10 @@ const FUEL_TANK_DRAW_SIZE := Vector2(50.0, 48.0)
 # réservoir dessiné sur ~50 px. Seul l'art source garde sa résolution 1024.
 const FUEL_TANK_MASK_MAX_SIZE := 256
 const FUEL_TANK_ART_ROTATION := PI / 2.0
-const FUEL_TANK_LIQUID_COLOR := Color(0.49, 0.28, 0.13, 1.0)
+const FUEL_TANK_LIQUID_COLOR := Color("ea8724")
 const FUEL_TANK_INTERIOR_COLOR := Color(0.035, 0.05, 0.075, 0.93)
 # Fenêtre de verre du tube, en coordonnées normalisées de l'art recadré. Les
-# bords restent à l'intérieur du métal pour que le marron ne déborde jamais.
+# bords restent à l'intérieur du métal pour que le liquide ne déborde jamais.
 const FUEL_TANK_GLASS_X_MIN := 0.14
 const FUEL_TANK_GLASS_X_MAX := 0.86
 const FUEL_TANK_GLASS_Y_MIN := 0.31
@@ -374,6 +368,7 @@ const NEBULA_PATHS := [
 const NEBULA_TILE_SIZE := 512.0
 static var _nebula_textures: Dictionary = {}
 static var _generated: Dictionary = {}
+static var _gun_geometry: Dictionary = {}
 # Player.recreateTextures : dix roquettes générées à la suite avec Random.seed(7).
 static var _rocket_art: Array = []
 static var _font: FontFile = null
@@ -578,6 +573,16 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		if frame >= 0 and frame < 4096 else "%d:%d" % [animation_id, frame]
 	if _textures.has(key):
 		return _textures[key] as Texture2D
+	if frame == 0 and animation_id in [26,31,35,43]:
+		var family := [26,31,35,43].find(animation_id)
+		var filename := "res://assets/sprites/terrain/strata_%d.png" % family
+		if ResourceLoader.exists(filename):
+			var terrain := load(filename) as Texture2D
+			if terrain != null:
+				var hd := _make_hd_texture(terrain.get_image(),Vector2(512,768))
+				hd.set_meta("terrain_banks",6)
+				_textures[key] = hd
+				return hd
 	if GeneratorAssets.has_hd_enemy(animation_id):
 		var hd_enemy := hd_enemy_texture(animation_id)
 		if hd_enemy != null:
@@ -634,12 +639,12 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 
 
 static func _base_override_texture() -> Texture2D:
-	## Niveau 1 : même traitement que les châssis 2 à 10, source 1040×1000
+	## Niveau 1 : même traitement que les châssis 2 à 10, source 312×312
 	## réduite à 156×150 (3× l'empreinte FFDec) avec mipmaps.
 	if _base_override_attempted:
 		return _base_override
 	_base_override_attempted = true
-	# Pas de mipmaps sur la source 1040×1000 : elles seraient jetées par le
+	# Pas de mipmaps sur la source 312×312 : elles seraient jetées par le
 	# redimensionnement. On les génère une fois la texture à sa taille finale.
 	var image := _override_image(BASE_OVERRIDE_PATH, false, false)
 	if image != null:
@@ -668,7 +673,7 @@ static func _alien_base_override_texture() -> Texture2D:
 
 
 static func _level_base_texture(level: int) -> Texture2D:
-	## Châssis fourni pour les niveaux 2 à 10 ; le niveau 1 garde base.png.
+	## Châssis modulaire de niveau 1 à 10.
 	## Les modules fabriqués (type 50) montent au niveau 38 : faute d'art
 	## au-delà de 10, ils gardent le châssis du niveau 10.
 	if level < BASE_LEVEL_MIN:
@@ -676,7 +681,7 @@ static func _level_base_texture(level: int) -> Texture2D:
 	var index := clampi(level, BASE_LEVEL_MIN, BASE_LEVEL_MAX)
 	if _level_bases.has(index):
 		return _level_bases[index] as Texture2D
-	# Pas de mipmaps sur la source 1040×1000 : elles seraient jetées par le
+	# Pas de mipmaps sur la source 312×312 : elles seraient jetées par le
 	# redimensionnement. On les génère une fois la texture à sa taille finale.
 	var image := _override_image(BASE_LEVEL_PATH % index, false, false)
 	var base: Texture2D = null
@@ -945,8 +950,27 @@ static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
 	}
 
 
+static func draw_thumbnail(canvas, center: Vector2, layers: Array, max_scale: float,
+		side: float, alpha: float = 1.0) -> void:
+	# Le pivot de tir n'est pas le centre visuel. Calculer le rectangle de
+	# toutes les couches après rotation pour cadrer aussi les canons longs.
+	var bounds := Rect2()
+	for layer in layers:
+		var texture: Texture2D = layer.get("texture")
+		if texture == null:
+			continue
+		var pose := layer_pose(layer.get("offset", Vector2.ZERO), layer.get("rotation", 0.0))
+		var transform := Transform2D(pose.rotation, layer.get("scale", Vector2.ONE), 0.0, pose.offset)
+		var size := display_size(texture)
+		var rect := transform * Rect2(-size * 0.5, size)
+		bounds = bounds.merge(rect) if bounds.has_area() else rect
+	if bounds.has_area():
+		var factor := minf(max_scale, side / maxf(bounds.size.x, bounds.size.y))
+		draw_layers(canvas, center - bounds.get_center() * factor, layers, factor, alpha)
+
+
 static func draw_layers(canvas, center: Vector2, layers: Array,
-		factor: float = 1.0, alpha: float = 1.0) -> void:
+		factor: float = 1.0, alpha: float = 1.0, stowed: bool = false) -> void:
 	## Dessine les couches d'un module autour de `center` à l'échelle `factor`
 	## (offsets compris), même règle que Module.getNew : rotation -90° puis
 	## décalage de couche tourné. Utilisé par le hangar, l'atelier de craft, la
@@ -962,6 +986,11 @@ static func draw_layers(canvas, center: Vector2, layers: Array,
 			continue
 		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
 		var scale_value: Vector2 = layer.get("scale", Vector2.ONE) * factor
+		# Au garage, le fût est rentré si une autre pièce occupe la case avant.
+		# Son pivot est conservé. Le plan partagé reste inchangé.
+		if stowed and layer.get("barrel", false) and offset.x>12.0:
+			scale_value.x *= 12.0 / offset.x
+			offset.x = 12.0
 		var pose := layer_pose(offset, float(layer.get("rotation", 0.0)))
 		var size := display_size(texture)
 		canvas.draw_set_transform(center + (pose["offset"] as Vector2) * factor,
@@ -975,7 +1004,7 @@ static func draw_fuel_fill(canvas: CanvasItem, center: Vector2, layer: Dictionar
 		factor: float = 1.0, alpha: float = 1.0, ratio: float = 1.0) -> void:
 	## Dessine le liquide d'un réservoir. La texture est déjà masquée sur le
 	## verre ; on n'en dessine que la tranche comprise entre le fond du tube et
-	## le niveau courant, donc le marron ne peut ni déborder ni monter au-delà
+	## le niveau courant, donc le liquide ne peut ni déborder ni monter au-delà
 	## du verre. `ratio` vaut 1 pour un réservoir plein et 0 pour un vide.
 	var texture: Texture2D = layer.get("texture", null)
 	if texture == null:
@@ -1172,7 +1201,63 @@ static func font() -> Font:
 	return ThemeDB.fallback_font
 
 
+static var _mounted := {}
+
+
+static func mounted_layers(module: ShipModule, base_level: int) -> Array:
+	## Composition commune en vol, dans les menus et dans le laboratoire.
+	## Les planches sont partagées. Le plan retourné est en lecture seule.
+	if module == null:
+		return []
+	var k := module.type_id
+	var lv := module.level
+	var key := _generated_key(module,base_level)
+	if _mounted.has(key):
+		return _mounted[key]
+	var front := EQUIPMENT.texture(k,lv)
+	if front == null:
+		return module_layers(module,base_level)
+	var layers := []
+	_add_module_base(layers,base_level,55 if k==35 else 44)
+	var upright := PI/2.0
+	_add(layers,front,Vector2.ZERO,upright)
+	var top: Dictionary = layers.back()
+	top["kind"]="mount"
+	if k>=5:
+		var moving := EQUIPMENT.texture(k,lv,1)
+		match k:
+			5:
+				# Même rectangle et même taille logique pour la jauge et le verre.
+				_add_fuel_fill(layers,{"fill":moving,"scale":Vector2.ONE/3.0,"top":39,"bottom":117})
+				_add(layers,EQUIPMENT.texture(k,lv,2),Vector2.ZERO,upright)
+			20,40:
+				_add(layers,moving,Vector2.ZERO,upright)
+				layers.back()["rotor"]=true
+			25:
+				if lv<=3:
+					var offsets := grabber_claw_offsets(lv)
+					for i in range(offsets.size()):
+						_add(layers,moving,offsets[i],0.0,Vector2.ONE,false,true,false,false,i)
+				else:
+					_add(layers,moving,Vector2.ZERO,upright)
+					layers.back()["rotor"]=true
+			30:
+				_add(layers,moving,Vector2.ZERO,0.0,Vector2.ONE,true)
+				_add_rocket_child(layers,EQUIPMENT.texture(k,lv,2))
+			55,56,57:
+				_add(layers,moving,Vector2.ZERO,upright,Vector2.ONE,false,false,false,true)
+			_:
+				var muzzle := float(gun_metrics(module).get("shootPoint",GameGun.SHOOT_POINT))
+				_add(layers,moving,Vector2(muzzle*0.5,0),0.0,Vector2(muzzle/42.0,1.0),true)
+				layers.back()["barrel"]=true
+				_add(layers,EQUIPMENT.texture(k,lv,2),Vector2.ZERO,0.0,Vector2.ONE,true)
+				layers.back()["pivot"]=true
+	_mounted[key]=layers
+	return layers
+
+
 static func module_layers(module: ShipModule, base_level: int) -> Array:
+	## Composition de secours des installations sans planches, et contrôle des sources.
 	## `base_level` est toujours fourni explicitement : niveau global du vaisseau
 	## pour les écrans de jeu, le hangar, la boutique, l'atelier de craft et
 	## l'atelier des modules. Le châssis (baseniveau2..10.png) suit ce niveau de
@@ -1189,15 +1274,17 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			# Cabine personnalisée : art droit, réduit à la zone utile du sprite.
 			_add(layers, texture(182, 0), Vector2.ZERO, CABIN_ART_ROTATION,
 				cabin_draw_scale())
-		1:
-			_add(layers, texture(1118 + module.level, 0))
-		2:
-			_add(layers, texture(1138 + module.level, 0))
-		3:
-			_add(layers, texture(1158 + module.level, 0))
+		1, 2, 3:
+			var cabin_level := clampi(module.level, 1, 20)
+			var slot := DataStore.find_texture_id("cabin%d_l%d" % [module.type_id, cabin_level])
+			var cabin := texture(slot) if slot >= 0 else null
+			_add(layers, cabin if cabin != null else texture(195 + module.type_id))
 		5, 20, 40:
-			var fuel: Dictionary = fuel_tank_art(module.level) \
-				if module.type_id == 5 else {}
+			var fuel: Dictionary = {}
+			if module.type_id == 5:
+				fuel = fuel_tank_art(module.level)
+				if fuel.is_empty():
+					fuel = ART.tank(module.level)
 			# Chaque famille de bouclier reçoit ses propres PNG fournis :
 			# SHIELD 1-10, PROTOSHIELD 1-5. Le type 40 ne reprend jamais
 			# l'art du type 20, et inversement.
@@ -1207,7 +1294,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				if module.type_id == 40 else null
 			if not fuel.is_empty():
 				# Le réservoir fourni est transparent : le châssis reste derrière,
-				# puis un fond sombre et le liquide marron masqués sur le verre,
+				# puis un fond sombre et le liquide ambré masqués sur le verre,
 				# et enfin l'image du réservoir. Le tout est tourné de +90° pour
 				# rester debout après la rotation -90° des modules.
 				_add_module_base(layers, base_level)
@@ -1229,21 +1316,9 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				_add(layers, protoshield_texture, Vector2.ZERO,
 					PROTOSHIELD_ART_ROTATION, protoshield_draw_scale(module.level))
 			else:
-				var base_id := 54
-				var seed := 54330
-				if module.type_id == 20:
-					base_id = 52
-					seed = 33
-				elif module.type_id == 40:
-					base_id = 138
-					seed = 33
-				# Le générateur ne fournit que le réservoir/bouclier : le cadre est
-				# la base de module personnalisée, comme pour les autres modules.
-				var result := TG.generate_module_content(base_id, seed, module.level)
-				var image: Image = result.get("image", null)
-				if image != null:
-					_add_module_base(layers, base_level)
-					_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
+				# Émetteurs avancés à six ou quatre pôles, selon la famille.
+				_add_module_base(layers, base_level)
+				_add(layers, ART.field(module.type_id, module.level), Vector2.ZERO, PI / 2.0)
 		25:
 			_add_module_base(layers, base_level)
 			_add_grabber(layers, module)
@@ -1274,20 +1349,29 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add_module_base(layers, base_level)
 			_add_gun(layers, module)
 		50:
-			_add(layers, texture(1178 + module.level, 0))
+			# Le canon fabriqué peut atteindre le niveau 38. Seule la couronne
+			# de son socle plafonne au niveau 20, le canon conserve ses stats,
+			# son pivot et son orientation dynamique.
+			_add_module_base(layers, base_level)
+			var crown_slot := DataStore.find_texture_id("gun50_l%d" % clampi(module.level, 1, 20))
+			if crown_slot >= 0:
+				_add(layers, texture(crown_slot))
+			_add_gun(layers, module)
 		55, 56, 57:
-			_add(layers, texture(154, 0))
-			var button_texture := 155
-			if module.type_id == 56:
-				button_texture = 158
-			elif module.type_id == 57:
-				button_texture = 160
-			_add(layers, texture(button_texture, 0), Vector2.ZERO, 0.0,
+			_add_module_base(layers, base_level)
+			_add(layers, ART.ability(module.type_id, module.level), Vector2.ZERO, PI / 2.0,
 				Vector2.ONE, false, false, false, true)
 		_:
 			_add_module_base(layers, base_level)
-	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
-	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
+	# Les panneaux et les diodes de niveau appartiennent à la coque. Ils
+	# restent sous le canon orientable et ne reculent pas lors du tir.
+	var trim := {"texture": ART.trim(module.type_id, module.level), "kind": "trim",
+		"offset": Vector2.ZERO, "rotation": PI / 2.0, "scale": Vector2.ONE, "weapon": false}
+	var index := -1
+	# Les glissières du berceau encadrent la roquette par-dessus.
+	if module.type_id != 30:
+		index = layers.find_custom(func(layer): return layer.get("weapon", false))
+	layers.insert(index if index >= 0 else layers.size(), trim)
 	_generated[generated_key] = layers.duplicate()
 	return layers
 
@@ -1559,7 +1643,7 @@ static func grabber_uses_wire(level: int) -> bool:
 static func fuel_tank_art(level: int) -> Dictionary:
 	## Prépare l'art du réservoir fourni (niveaux 1 à 10) et ses deux calques
 	## masqués : un fond sombre pour que le verre vide reste lisible, puis le
-	## liquide marron. Le masque est déduit de l'alpha du verre et reste à
+	## liquide ambré. Le masque est déduit de l'alpha du verre et reste à
 	## l'intérieur du tube. Si un PNG manque, le réservoir généré reprend.
 	if level < 1 or level > FUEL_TANK_LEVEL_MAX:
 		return {}
@@ -1774,6 +1858,16 @@ static func _add_module_base(layers: Array, level: int = 1, base_id: int = 44) -
 
 
 static func gun_metrics(module: ShipModule) -> Dictionary:
+	# La bouche est mesurée sur la silhouette avant le choix des détails
+	# (y compris les recettes). Les niveaux gardent leur portée exacte.
+	if module != null and module.type_id != 30:
+		var point := EQUIPMENT.metric(module.type_id, module.level)
+		if point.size()==2:
+			return {"midPoint":float(point[0]),"shootPoint":float(point[1])}
+	return source_gun_metrics(module)
+
+
+static func source_gun_metrics(module: ShipModule) -> Dictionary:
 	## Valeurs de Gun.updtaeView : `midX` décale le centre de la texture du
 	## canon, et `shootPoint` inclut ce même décalage. Les deux sont exprimés
 	## dans le repère local du canon, orienté vers la droite.
@@ -1787,14 +1881,19 @@ static func gun_metrics(module: ShipModule) -> Dictionary:
 	var spec := _gun_spec(module)
 	if spec.is_empty():
 		return {}
-	var result := TG.generate_gun(int(spec["base"]), int(spec["seed"]), module.level)
+	var key := Vector3i(int(spec["base"]), int(spec["seed"]), module.level)
+	if _gun_geometry.has(key):
+		return (_gun_geometry[key] as Dictionary).duplicate()
+	var result := TG.generate_gun(key.x, key.y, key.z)
 	if result.is_empty():
 		return {}
 	var mid_point := float(result.get("midPoint", 0.0))
-	return {
+	var metrics := {
 		"midPoint": mid_point,
 		"shootPoint": float(result.get("shootPoint", 0.0)) + mid_point,
 	}
+	_gun_geometry[key] = metrics
+	return metrics.duplicate()
 
 
 static func _gun_spec(module: ShipModule) -> Dictionary:
@@ -1850,36 +1949,13 @@ static func _add_gun(layers: Array, module: ShipModule) -> void:
 	var spec := _gun_spec(module)
 	if spec.is_empty():
 		return
-	var base_id := int(spec["base"])
-	var seed := int(spec["seed"])
-	# Les tourelles sans PNG fourni sont composées à 8x (corps et détails HD),
-	# puis dessinées à leur empreinte de 64 px. L'art ne dépend ni du navire ni
-	# du châssis : la clé du cache se limite à la tourelle et au niveau, sinon
-	# la même tourelle serait recomposée pour chaque niveau de vaisseau.
-	var gun_key := "gun:%d:%d:%d" % [base_id, seed, module.level]
-	var result := TG.generate_gun(base_id, seed, module.level, TG.HD_GUN_SCALE)
-	var image: Image = result.get("image", null)
-	var texture: Texture2D = null
-	var logical := Vector2(float(result.get("width", 64)),
-		float(result.get("height", 64)))
-	if image != null and image.get_width() >= int(logical.x) * 4:
-		texture = _image_texture_logical(gun_key + ":hd", image, logical)
-	if texture == null:
-		result = TG.generate_gun(base_id, seed, module.level)
-		image = result.get("image", null)
-		logical = Vector2(float(result.get("width", 64)),
-			float(result.get("height", 64)))
-		if image == null:
-			return
-		texture = _image_texture(gun_key + ":1x", image)
-	if texture == null:
+	var metrics := gun_metrics(module)
+	if metrics.is_empty():
 		return
-	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
-	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
-	# Gun.update place le centre de la texture à `module + midX` : sans ce
-	# décalage, la tourelle paraît légèrement en arrière du châssis.
-	var mid_point := float(result.get("midPoint", 0.0))
-	_add(layers, texture, Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
+	var mid := float(metrics["midPoint"])
+	var muzzle := float(metrics["shootPoint"])
+	var weapon := ART.gun(module.type_id, module.level, mid, muzzle, int(spec["seed"]))
+	_add(layers, weapon, Vector2(mid, 0), 0.0, Vector2.ONE, true)
 
 
 static func _add_rocket_child(layers: Array, rocket: Texture2D,
@@ -1955,31 +2031,6 @@ static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO
 	if grabber_slot >= 0:
 		layer["grabber_slot"] = grabber_slot
 	layers.append(layer)
-
-
-static func _image_texture(key: String, image: Image) -> Texture2D:
-	if image == null or image.is_empty():
-		return null
-	var cache_key := "img:" + key
-	if _textures.has(cache_key):
-		return _textures[cache_key] as Texture2D
-	var value := ImageTexture.create_from_image(image)
-	_textures[cache_key] = value
-	return value
-
-
-static func _image_texture_logical(key: String, image: Image,
-		logical: Vector2) -> Texture2D:
-	## Comme `_image_texture`, avec l'empreinte logique pour `display_size` et
-	## des mipmaps : la tourelle 8x est souvent dessinée sous sa résolution.
-	var prepared := image
-	if not image.has_mipmaps():
-		prepared = image.duplicate()
-		prepared.generate_mipmaps()
-	var value := _image_texture(key, prepared)
-	if value != null:
-		value.set_meta("logical_size", logical)
-	return value
 
 
 static func _generated_key(module: ShipModule, base_level: int) -> String:

@@ -147,12 +147,16 @@ func _run() -> void:
 		"screens": screens.size(),
 		"failures": failures,
 	}))
+	await get_tree().process_frame
+	Audio.stop_music(false)
+	Audio.stop_all_sfx()
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 
 func _reset_preview_state() -> void:
-	## Golden images reproductibles : la langue est fixée à l'anglais par
-	## `Localizer._ready()` (App.fixed_language) et les réglages audio sont
+	## Références en anglais par défaut, langue de capture optionnelle via
+	## `--capture-language=fr` ou `--capture-language=ru`. Les réglages audio sont
 	## remis par défaut sans écriture disque.
 	Audio.apply_settings({})
 

@@ -290,10 +290,7 @@ func _release_controllers() -> void:
 	# cycles de modules et libérer leurs Effects hors de l'arbre, sinon la suite
 	# laisse 62 CanvasItems et leurs ressources jusqu'à la sortie du process.
 	for controller in _controllers:
-		var detached_effects := controller.effects
 		controller.cleanup()
-		if detached_effects != null and not detached_effects.is_inside_tree():
-			detached_effects.free()
 	_controllers.clear()
 
 
@@ -500,9 +497,7 @@ func _test_terrain_tilesets() -> void:
 	for texture_index in range(TILESETS.TILESET_TEXTURE_IDS.size()):
 		var texture_id: int = int(TILESETS.TILESET_TEXTURE_IDS[texture_index])
 		var atlas: Texture2D = HangarAssets.texture(texture_id)
-		# Le PNG HD est rogné (ex. 2010 × 469 pour Tiles_s4) : les cadres
-		# restent sur la grille logique 8 × 2 de 64 px × zoom, décalés de la
-		# marge rognée pour retomber sur la feuille 512 × 128 d'origine.
+		# Les six régions de chaque feuille partagent les mêmes 16 masques.
 		var crop: Vector2 = GAME_VIEW.terrain_atlas_crop(texture_index)
 		var zoom := GAME_VIEW.terrain_atlas_zoom(atlas)
 		var frame_size := Vector2.ONE * (64.0 * zoom)
@@ -619,7 +614,8 @@ func _test_terrain_tilesets() -> void:
 					align_ok = false
 					centers += "masque %s " % mask_report
 			_check("atlas %d présent, 8 x 2 et recalé sur les cases" % texture_id,
-			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128
+			atlas != null and atlas.get_width() == 1024 and atlas.get_height() == 1536
+			and int(atlas.get_meta("terrain_banks",0)) == 6
 			and align_ok
 			and first_frame.position.is_equal_approx(-crop * zoom)
 			and first_frame.size.is_equal_approx(frame_size)
@@ -866,11 +862,12 @@ func _test_ship_movement() -> void:
 	_start("déplacement du vaisseau")
 	var controller := _controller(_default_state())
 	var start_y := controller.ship.position.y
+	var bottom := controller.screen_ship_position().y + controller.ship.height
 	var fuel_start := controller.ship.current_fuel
 	controller.set_input({"up": true})
 	for _index in range(60):
 		controller.step()
-	_check("poussée vers le haut", controller.ship.position.y < start_y,
+	_check("départ visible puis poussée vers le haut", bottom <= App.STAGE_SIZE.y - 24.0 and controller.ship.position.y < start_y,
 		"%.2f -> %.2f" % [start_y, controller.ship.position.y])
 	_check("vitesse verticale négative", controller.ship.velocity.y < 0.0,
 		str(controller.ship.velocity.y))
@@ -3070,7 +3067,7 @@ func _test_hd_protoshields() -> void:
 			/ float(texture.get_width())
 		var layer_found := false
 		var layers: Array = HangarAssets.module_layers(module, level)
-		# Châssis + art fourni + barre de PV : sans _add_module_base(),
+		# Châssis + art fourni + diodes : sans _add_module_base(),
 		# il n'en resterait que deux.
 		if layers.size() < 3:
 			base_ok = false
@@ -3278,7 +3275,7 @@ func _drawn_size(module: GameShipModule, button_only: bool) -> Vector2:
 
 
 func _button_layers_fit(module: GameShipModule) -> bool:
-	## Le bouton et son châssis sont des PNG HD (328 x 328 et 416 x 400). Une
+	## Le bouton et son châssis sont rendus en haute définition. Une
 	## fois ramenés à leur empreinte d'origine ils tiennent dans la cellule du
 	## module (52 x 50) ; affichés à la taille du fichier, ils le recouvraient.
 	var button := _drawn_size(module, true)
@@ -4617,7 +4614,7 @@ func _test_resources() -> void:
 		var flight_flames := flight_probe.textures.count(flight_flame) \
 			if flight_flame != null else 0
 		var flight_bodies := flight_probe.textures.count(
-			HangarAssets.grabber_drone_art(drone_level))
+			HangarAssets.EQUIPMENT.texture(25,drone_level,2))
 		var flight_draws := flight_probe.texture_draws
 		flight_probe.free()
 		drones_rest_ok = drones_rest_ok and rest_draws == 0 \
@@ -5200,30 +5197,29 @@ func _test_assets() -> void:
 	var fuel_letters := ""
 	for entry in fuel_recorder.strings:
 		fuel_letters += str(entry["text"])
-	_check("jauge de carburant : repères F et E en campagne",
-		fuel_recorder.strings.size() == 2 and fuel_letters == "FE"
-		and GAME_HUD_SKIN.shows_fuel_gauge(hud_controller),
-		fuel_letters)
+	_check("jauge de carburant : valeur initiale exacte et localisée",
+		fuel_recorder.strings.size() == 2 and fuel_letters == DataStore.get_text(
+			"UI_HANGAR_FUEL", "default") + "100%"
+		and GAME_HUD_SKIN.shows_fuel_gauge(hud_controller), fuel_letters)
 	var fuel_rect := HUD_GEOMETRY.fuel_reserve_rect()
-	var fuel_visible := HUD_GEOMETRY.fuel_reserve_visible_rect()
 	var fuel_window := HUD_GEOMETRY.fuel_reserve_window()
 	var fuel_half := HUD_GEOMETRY.fuel_reserve_fill_rect(0.5)
 	var fuel_full := HUD_GEOMETRY.fuel_reserve_fill_rect(1.0)
 	var fuel_window_inset := HUD_GEOMETRY.fuel_reserve_inner_window()
-	_check("jauge de carburant à droite, grande et dans l'écran",
-		fuel_rect.position.x > 600.0 and fuel_rect.end.x <= App.STAGE_SIZE.x
-		and fuel_rect.position.y >= 0.0 and fuel_rect.end.y <= App.STAGE_SIZE.y
-		and fuel_visible.size.x >= 120.0 and fuel_visible.size.y >= 200.0
-		and fuel_rect.encloses(fuel_visible),
-		"image %s / visible %s" % [fuel_rect, fuel_visible])
-	_check("fenêtre de carburant dans le cadre visible",
-		fuel_visible.encloses(fuel_window),
-		"%s / %s" % [fuel_window, fuel_visible])
-	_check("remplissage global à mi-jauge",
-		is_equal_approx(fuel_half.size.y, fuel_window_inset.size.y * 0.5)
-		and is_equal_approx(fuel_half.end.y, fuel_window_inset.end.y)
-		and is_equal_approx(fuel_full.size.y, fuel_window_inset.size.y),
-		str(fuel_half))
+	_check("carburant sous le solde, en dehors du champ central",
+		fuel_rect.position.x == crystal_rect.position.x and fuel_rect.end.x == crystal_rect.end.x
+		and fuel_rect.position.y > crystal_rect.end.y and fuel_rect.end.y <= 80
+		and fuel_rect.size.y >= 32 and fuel_rect.size.x >= 120,
+		str(fuel_rect))
+	_check("fenêtre de carburant et affichage dans le cadre",
+		fuel_rect.encloses(fuel_window) and fuel_rect.encloses(fuel_window_inset),
+		"%s / %s" % [fuel_window, fuel_rect])
+	_check("remplissage horizontal à mi-jauge, vide et plein avec saturation",
+		is_equal_approx(fuel_half.size.x, fuel_window_inset.size.x * 0.5)
+		and fuel_half.position == fuel_window_inset.position
+		and fuel_full == fuel_window_inset
+		and HUD_GEOMETRY.fuel_reserve_fill_rect(-0.2).size.x == 0
+		and HUD_GEOMETRY.fuel_reserve_fill_rect(1.2) == fuel_full, str(fuel_half))
 	var fuel_low_color := GAME_HUD_SKIN.fuel_reserve_fill_color(0.1, 0.0)
 	var fuel_normal_color := GAME_HUD_SKIN.fuel_reserve_fill_color(0.5, 0.0)
 	_check("carburant bas rouge, carburant normal ambre",
@@ -5822,7 +5818,7 @@ func _test_assets() -> void:
 		alien_source.resize(HangarAssets.ALIEN_BASE_CACHE_SIZE.x,
 			HangarAssets.ALIEN_BASE_CACHE_SIZE.y, Image.INTERPOLATE_LANCZOS)
 	var alien_image := hull_texture.get_image() if hull_texture != null else null
-	_check("coque ALIENGUN 55 fournie par basealien.png",
+	_check("coque ALIENGUN 55 dédiée",
 		alien_base != null and hull_texture != null and alien_image != null
 		and alien_base.get_image().get_data() == alien_image.get_data()
 		and hull_texture.get_size().is_equal_approx(

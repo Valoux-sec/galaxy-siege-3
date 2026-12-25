@@ -167,6 +167,11 @@ func set_controller(value: GameController) -> void:
 	controller = value
 	_win_start_frame = -1
 	_alert_start_frame = -1
+	_fuel_alert_timer = 0.0
+	_win_time = 0.0
+	_win_preview_time = -1.0
+	back_pressed = false
+	farm_confirm = false
 	_sync_animations()
 	queue_redraw()
 
@@ -313,8 +318,9 @@ func _draw_farm_hud(canvas) -> void:
 	if farm == null:
 		return
 	var panel := Rect2(12, 12, 286, 54)
-	canvas.draw_rect(panel, Color(0.035, 0.07, 0.11, 0.9), true)
-	canvas.draw_rect(panel, Color(0.38, 0.9, 0.78, 0.55), false, 1.0)
+	canvas.draw_rect(panel, Color("08172aee"), true)
+	canvas.draw_rect(panel, Color("387995"), false, 1.0)
+	canvas.draw_rect(Rect2(panel.position, Vector2(2, panel.size.y)), Color("68e9ff"))
 	var font := HangarAssets.font()
 	var headline := _t("UI_FARM_HEADLINE_PREP")
 	if farm.wave > 0:

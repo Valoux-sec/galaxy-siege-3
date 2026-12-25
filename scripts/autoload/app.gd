@@ -7,7 +7,7 @@ extends Node
 
 const STAGE_SIZE := Vector2i(820, 480)
 const SPRITE_DIR := "res://assets/sprites/decompiled"
-const VERSION := "0.10.0"
+const VERSION := "0.10.1"
 const DEFAULT_LANGUAGE := "default"
 ## Ancien nom de projet, donc ancien dossier `user://` par défaut de Godot.
 ## Le renommage « Galaxy Siege: Reborn » ne doit pas rendre les profils
@@ -28,6 +28,7 @@ var viewer := false
 var render_all := false
 var render_output := "docs/renders/godot"
 var capture_ui := ""
+var capture_language := ""
 var capture_delay := 0.34
 var startup_scene := ""
 var generator_lab := false
@@ -178,13 +179,13 @@ func _apply_saved_fps_cap() -> void:
 	var path := "user://galaxy_siege_ship.json"
 	if not FileAccess.file_exists(path):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed: Variant = parse_saved_json(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var accessibility: Variant = (parsed as Dictionary).get("accessibility", {})
 	if typeof(accessibility) != TYPE_DICTIONARY:
 		return
-	Engine.max_fps = 30 if int((accessibility as Dictionary).get("fpsCap", 60)) == 30 else 60
+	Engine.max_fps = 30 if saved_number(accessibility.get("fpsCap"), 60) == 30 else 60
 
 
 static func is_development_flag(arg: String) -> bool:
@@ -243,6 +244,8 @@ func _parse_args_for_build(args: PackedStringArray, debug_build: bool) -> void:
 			startup_scene = arg.substr("--scene=".length())
 		elif arg.begins_with("--capture-ui="):
 			capture_ui = arg.substr("--capture-ui=".length())
+		elif arg.begins_with("--capture-language="):
+			capture_language = arg.trim_prefix("--capture-language=")
 		elif arg.begins_with("--capture-delay="):
 			capture_delay = maxf(0.34, arg.substr("--capture-delay=".length()).to_float())
 		elif arg == "--generator-lab":
@@ -404,13 +407,12 @@ func _parse_args_for_build(args: PackedStringArray, debug_build: bool) -> void:
 	test_mode = (verify_mode or verify_generators or verify_ship
 		or verify_hangar_ui or verify_map_nav or verify_crystal_return
 		or verify_reward_recovery or verify_user_path or verify_game or verify_enemies
-		or verify_progress or verify_audio or verify_screens
+		or verify_progress or verify_audio or verify_screens or verify_farm
 		or verify_modules or verify_ui_geometry or audit_levels or balance_sim or bench_farm
+		or render_all or render_hangar or render_screens or render_game
+		or render_modules or render_generators or render_enemies or render_progress
 		or not capture_ui.is_empty())
-	fixed_language = (test_mode or render_all or render_hangar or render_screens
-		or render_game or render_modules or render_generators or render_enemies
-		or render_progress or generator_lab or module_lab or hangar_demo
-		or game_demo or not capture_ui.is_empty())
+	fixed_language = test_mode or generator_lab or module_lab or hangar_demo or game_demo
 
 
 func absolute_path(path: String) -> String:
@@ -432,6 +434,45 @@ func report_path(relative: String) -> String:
 	return absolute_path(base.path_join(relative))
 
 
+static func saved_number(value: Variant, fallback: float = 0.0) -> float:
+	# JSON peut contenir un tableau ou null dans une préférence numérique.
+	if value is String and value.is_valid_float():
+		value = value.to_float()
+	if (value is int or value is float) and is_finite(float(value)):
+		return float(value)
+	return fallback
+
+
+static func saved_flag(value: Variant, fallback: bool = false) -> bool:
+	if value is bool:
+		return value
+	if value is int or value is float:
+		return value != 0
+	return fallback
+
+
+func parse_saved_json(text: String) -> Variant:
+	# La corruption d'une copie est récupérable. JSON.parse_string logue une
+	# erreur moteur même quand la lecture du secours réussit ensuite.
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
+func read_preferences(path: String) -> Variant:
+	if path.is_empty():
+		return null
+	# Le remplacement atomique peut avoir été interrompu entre deux renommages.
+	# La cible publiée prime. La logique du profil reste dans ShipState.
+	for suffix in ["", ".tmp", ".bak"]:
+		var candidate := path + str(suffix)
+		if not FileAccess.file_exists(candidate):
+			continue
+		var value: Variant = parse_saved_json(FileAccess.get_file_as_string(candidate))
+		if value is Dictionary:
+			return value
+	return null
+
+
 func write_text_atomic(path: String, text: String) -> bool:
 	## Écrit un fichier texte sans laisser la cible à moitié écrite : le contenu
 	## complet part dans `.tmp`, l'ancienne cible est déplacée en `.bak`, puis
@@ -450,9 +491,10 @@ func write_text_atomic(path: String, text: String) -> bool:
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(text)
+	var written := file.store_string(text)
 	file.flush()
-	var write_failed := file.get_error() != OK
+	var write_failed := not written or file.get_error() != OK \
+		or file.get_position() != text.to_utf8_buffer().size()
 	file.close()
 	if write_failed:
 		DirAccess.remove_absolute(temporary)
