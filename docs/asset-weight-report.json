@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-25",
-  "sourceFingerprint": "3966f16887fae936",
+  "sourceFingerprint": "983bf1685075eaf7",
   "assets": {
-    "fileCount": 1372,
-    "totalBytes": 243617688,
+    "fileCount": 1071,
+    "totalBytes": 242451449,
     "byExtension": {
       ".png": {
-        "count": 1296,
-        "bytes": 226167443
+        "count": 995,
+        "bytes": 225001204
       },
       ".mp3": {
         "count": 65,
@@ -38,8 +38,8 @@
         "bytes": 1218
       }
     },
-    "pngPixels": 404922560,
-    "decodedRgbaBytes": 1619690240,
+    "pngPixels": 402549921,
+    "decodedRgbaBytes": 1610199684,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -334,26 +334,6 @@
       "paths": [
         "assets/audio/1160_Snd_mele3.mp3",
         "assets/audio/1172_Snd_rock_l2.mp3"
-      ]
-    },
-    {
-      "sha256": "b6d811ccd20cd3e6e5135a68933cfe152b7480991c6d3c56decbc3923326c4da",
-      "count": 2,
-      "bytes": 2318,
-      "wastedBytes": 2318,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_985_Letter_A/1.png",
-        "assets/sprites/decompiled/DefineSprite_987_Letter_A2/1.png"
-      ]
-    },
-    {
-      "sha256": "ec73827bdbad305099e150e53239eccdef2181cc661adf842f1cc7be7decc27b",
-      "count": 2,
-      "bytes": 2018,
-      "wastedBytes": 2018,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_293__enemy_neck/1.png",
-        "assets/sprites/decompiled/DefineSprite_294_Enemy_neck/1.png"
       ]
     }
   ],
@@ -650,9 +630,9 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 148733055,
-    "tools": 182471490,
-    "build": 18376012334,
+    "docs": 148731706,
+    "tools": 182450592,
+    "build": 18376208942,
     "android": 1801707622,
     "apk-work": 0,
     "apk2-work": 0

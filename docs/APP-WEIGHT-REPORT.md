@@ -1,16 +1,16 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `3966f16887fae936`.
+Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `983bf1685075eaf7`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1372 fichiers** pour **232.3 Mio** (243617688 octets), hors fichiers `.import`.
-- Images PNG : **1296** fichiers ; pixels totaux **404,922,560** ; décodage RGBA 32 bits indicatif **1.5 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
+- **1071 fichiers** pour **231.2 Mio** (242451449 octets), hors fichiers `.import`.
+- Images PNG : **995** fichiers ; pixels totaux **402,549,921** ; décodage RGBA 32 bits indicatif **1.5 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1296 | 215.7 Mio |
+| `.png` | 995 | 214.6 Mio |
 | `.mp3` | 65 | 12.8 Mio |
 | `.webp` | 2 | 3.5 Mio |
 | `.json` | 5 | 181.3 Kio |
@@ -41,7 +41,7 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 
 ## 2. Doublons exacts (SHA-256)
 
-- **19 groupes** de fichiers identiques, **482.1 Kio** dupliqués au total.
+- **17 groupes** de fichiers identiques, **477.8 Kio** dupliqués au total.
 
 | Taille unitaire | Copies | Gaspillage | Fichiers |
 | ---: | ---: | ---: | --- |
