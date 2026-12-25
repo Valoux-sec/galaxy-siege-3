@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""Génère les châssis HD des modules (niveaux 1 à 10) et la coque alien.
+"""Génère le châssis HD de module de niveau 1.
 
-Sorties (`assets/sprites/`) :
-- `base.png` : châssis du niveau 1, 1040 x 1000 (rapport exact 52:50) ;
-- `baseniveau2.png` à `baseniveau10.png` : châssis des niveaux 2 à 10,
-  1040 x 1000 chacun ;
-- `basealien.png` : coque alien, 1024 x 1024 (taille exigée par les tests).
+Sortie (`assets/sprites/`) :
+- `base.png` : châssis du niveau 1, 1040 x 1000 (rapport exact 52:50).
 
-Style commun : plaques carrées à coins vifs (90°, aucun arrondi ni cercle),
-bordure sombre épaisse, deux ou trois tons par élément, liserés et voyants
-colorés lisibles une fois réduits à 52 x 50. Les niveaux 1 à 5 gardent le
-bleu nuit et l'orange ; les niveaux 6 à 9 passent à l'acier et au cyan sans
-jamais devenir blancs (l'ancien palier blanc écrasait les modules) ; le
-niveau 10 est sombre avec armure or et cœur cyan. `basealien` redessine la
-coque alien en carapace carrée à crocs osseux et yeux rouges.
+Les châssis des niveaux 2 à 10 et la coque alien sont désormais fournis par
+`reborn_hull_01..10.png` et `reborn_hull_00.png` (tools/build_module_plates.gd) :
+ce script ne les génère plus.
 
-Le générateur est déterministe : relancer le script reproduit les mêmes PNG.
+Style : plaques carrées à coins vifs (90°, aucun arrondi ni cercle), bordure
+sombre épaisse, tons bleu nuit et orange, liserés et voyants colorés lisibles
+une fois réduits à 52 x 50.
+
+Le générateur est déterministe : relancer le script reproduit le même PNG.
 Usage : `python tools/build_module_bases.py [--preview DOSSIER]`.
 """
 
@@ -602,20 +599,13 @@ def build_all(preview_dir=None):
     SPRITES.mkdir(parents=True, exist_ok=True)
     report = {}
     images = {}
-    for level in range(1, 11):
-        img = draw_chassis(level)
-        name = "base" if level == 1 else f"baseniveau{level}"
-        img.save(SPRITES / f"{name}.png", optimize=True)
-        report[name] = {"size": list(img.size), **metrics(img)}
-        if not report[name]["fullyOpaque"]:
-            raise SystemExit(f"{name} : pixels non opaques dans la plaque")
-        images[name] = img
-    alien = draw_alien()
-    alien.save(SPRITES / "basealien.png", optimize=True)
-    report["basealien"] = {"size": list(alien.size), **metrics(alien, (53, 53))}
-    if not report["basealien"]["fullyOpaque"]:
-        raise SystemExit("basealien : pixels non opaques dans la plaque")
-    images["basealien"] = alien
+    img = draw_chassis(1)
+    name = "base"
+    img.save(SPRITES / f"{name}.png", optimize=True)
+    report[name] = {"size": list(img.size), **metrics(img)}
+    if not report[name]["fullyOpaque"]:
+        raise SystemExit(f"{name} : pixels non opaques dans la plaque")
+    images[name] = img
     if preview_dir:
         make_previews(Path(preview_dir), images)
     return report
